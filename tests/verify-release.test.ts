@@ -127,6 +127,14 @@ describe("release gate — draft selection (fail-closed, existing tag matching)"
 		assert.match(selection.warnings[0]!, /SECOND draft/);
 	});
 
+	it("selects the publisher draft (v<packageVersion>) for an edition tag, with the rename warning", () => {
+		const selection = selectDraft([healthyRelease(VERSION)], "v0.1.0", VERSION);
+		assert.ok(selection.ok);
+		assert.equal(selection.warnings.length, 1);
+		assert.match(selection.warnings[0]!, /publisher tag "v0\.2\.0"/);
+		assert.match(selection.warnings[0]!, /rename the release to "v0\.1\.0" when publishing/);
+	});
+
 	it("fails when nothing matches", () => {
 		const selection = selectDraft([healthyRelease("0.1.0")], TAG, VERSION);
 		assert.ok(!selection.ok);

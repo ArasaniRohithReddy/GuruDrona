@@ -188,11 +188,19 @@ Release flow (`.github/workflows/release.yml`, on `v*` tags):
    update feeds (`GuruDrona-<version>-…` names). With no macOS assets it
    runs `--skip-mac` and gates the Windows/Linux feeds fully.
 
-A human reviews the draft and publishes it. For v0.1.0 the published GitHub
-Release carries the release notes, the Windows installer built from this
-tree, and the source archive; signed macOS/Linux installers follow once
-signing secrets / CI packaging are configured for the fork (the workflow
-above then produces them automatically on the next edition tag).
+Edition-tag mechanics (learned in v0.1.0): electron-builder's GitHub
+publisher keys drafts on `v<packageVersion>` (e.g. `v0.8.0`), not on the
+edition tag, so the draft job resolves a *publisher draft tag* for
+`v0.1.x` pushes and the verifier selects that draft with a
+"rename when publishing" warning (|v0.1.0 was published exactly this way:
+assets landed in the `v0.8.0` draft, then it was retagged to `v0.1.0` and
+published). A human reviews the draft, retags it to the edition tag if
+needed, adds notes, and publishes it.
+
+For v0.1.0 the published GitHub Release carries the Windows and Linux
+installers plus update feeds; signed macOS installers follow once Apple
+signing secrets are configured for the fork (the workflow above then
+publishes signed macOS assets to the draft automatically).
 
 First release: push the commit, then tag:
 

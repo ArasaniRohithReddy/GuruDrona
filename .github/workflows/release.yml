@@ -58,13 +58,30 @@ jobs:
     steps:
       # This job succeeds without creating anything on manual rehearsals.
       # Preparing once avoids the publisher's list-miss/create race between OS jobs.
+      - name: Resolve publisher draft tag
+        if: github.event_name == 'push'
+        id: drafttag
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          # GuruDrona edition tags (v0.1.x) differ from the package version the
+          # electron-builder publisher keys drafts on (v<packageVersion>), so
+          # the draft must carry the publisher tag; retag it to the edition
+          # tag when publishing (see docs/gurudrona.md). Non-edition tags keep
+          # upstream behavior (draft tag == pushed tag).
+          if [[ "$GITHUB_REF_NAME" == v0.1.* ]]; then
+            echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
       - name: Create or reuse the tag's draft
         if: github.event_name == 'push'
+        env:
+          DRAFT_TAG: ${{ steps.drafttag.outputs.tag }}
         uses: actions/github-script@v9
         with:
           script: |
             const {owner, repo} = context.repo;
-            const tag = context.ref.replace(/^refs\/tags\//, "");
+            const tag = process.env.DRAFT_TAG || context.ref.replace(/^refs\/tags\//, "");
             const version = tag.slice(1);
             const releases = await github.paginate(github.rest.repos.listReleases, {
               owner, repo, per_page: 100,

@@ -222,7 +222,10 @@ export function parseReleases(entries: unknown[]): { ok: true; releases: Release
 // ---------------------------------------------------------------------------
 
 export function selectDraft(releases: ReleaseRecord[], tag: string, version: string): DraftSelection {
-	const matches = releases.filter((release) => release.tag_name === tag || release.tag_name === version);
+	// GuruDrona edition tags (v0.1.x) differ from the package version the
+	// electron-builder publisher keys on, so its draft carries `v<version>`;
+	// accept that form too (the rename-on-publish warning below covers it).
+	const matches = releases.filter((release) => release.tag_name === tag || release.tag_name === version || release.tag_name === `v${version}`);
 	if (matches.length === 0) {
 		return {
 			ok: false,
@@ -246,8 +249,10 @@ export function selectDraft(releases: ReleaseRecord[], tag: string, version: str
 	const warnings: string[] = [];
 	if (match.tag_name !== tag) {
 		warnings.push(
-			`draft #${match.id} carries the unprefixed tag "${match.tag_name}" instead of "${tag}": electron-builder matches both spellings, ` +
-			`so a future run could create a SECOND draft under "${tag}" and split the assets — rename the release to "${tag}" before publishing`,
+			match.tag_name === `v${version}`
+				? `draft #${match.id} carries the publisher tag "${match.tag_name}" instead of the edition tag "${tag}" (electron-builder keys drafts on the package version): rename the release to "${tag}" when publishing`
+				: `draft #${match.id} carries the unprefixed tag "${match.tag_name}" instead of "${tag}": electron-builder matches both spellings, ` +
+				`so a future run could create a SECOND draft under "${tag}" and split the assets — rename the release to "${tag}" before publishing`,
 		);
 	}
 	return { ok: true, release: match, warnings };
