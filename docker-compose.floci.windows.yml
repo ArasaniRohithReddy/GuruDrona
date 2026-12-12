@@ -1,0 +1,18 @@
+# Windows Docker Desktop override for docker-compose.floci.yml.
+# Replaces the Unix socket mount with Docker Desktop's named pipe.
+#
+#   docker compose -f docker-compose.floci.yml -f docker-compose.floci.windows.yml up -d
+
+services:
+  floci:
+    volumes:
+      - floci-aws-data:/app/data
+      - //./pipe/docker_engine:/var/run/docker.sock
+  floci-az:
+    volumes:
+      - floci-az-data:/app/data
+      - //./pipe/docker_engine:/var/run/docker.sock
+  floci-gcp:
+    volumes:
+      - floci-gcp-data:/app/data
+      - //./pipe/docker_engine:/var/run/docker.sock

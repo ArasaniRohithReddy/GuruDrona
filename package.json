@@ -6,9 +6,9 @@
 		"name": "Amos Blomqvist",
 		"email": "255718537+amosblomqvist@users.noreply.github.com"
 	},
-	"homepage": "https://github.com/amosblomqvist/learnharness",
+	"homepage": "https://github.com/ArasaniRohithReddy/GuruDrona",
 	"desktopName": "learnharness.desktop",
-	"description": "An agent harness for learning: adaptive teaching, practice, and a persistent knowledge graph.",
+	"description": "GuruDrona (fork of LearnHarness by Amos Blomqvist): an agent harness for learning with OpenCode bridge tools and free Floci AWS/Azure/GCP labs. Adaptive teaching, practice, and a persistent knowledge graph.",
 	"type": "module",
 	"private": true,
 	"main": "electron/main.cjs",

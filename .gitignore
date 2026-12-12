@@ -29,3 +29,5 @@ xai-credentials.json*
 
 # dev-fresh launcher scratch (fresh-user sim): disposable per launch
 .fresh-data/
+# GuruDrona: Floci native binaries + logs/pids downloaded by scripts/floci.*
+.floci-bin/

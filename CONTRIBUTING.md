@@ -1,5 +1,13 @@
 # Contributing to LearnHarness
 
+> **GuruDrona fork note:** This repository is ArasaniRohithReddy/GuruDrona, a
+> fork of LearnHarness. GuruDrona-specific changes (OpenCode bridge, Floci
+> labs, online coding, branding, sync tooling — see docs/gurudrona.md) are
+> contributed here. Changes to the core LearnHarness experience belong
+> upstream at <https://github.com/amosblomqvist/learnharness> and flow into
+> this fork via the weekly upstream sync. The upstream guidance below
+> applies to both.
+
 Bug reports, focused fixes, documentation, reviews, and testing are welcome. LearnHarness is a maintainer-led project with a deliberate core learning experience.
 
 ## Project direction

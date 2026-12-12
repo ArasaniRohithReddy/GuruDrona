@@ -66,14 +66,14 @@ function healthyFeeds(version: string, release: ReleaseRecord): Record<string, s
 describe("release gate — expected asset inventory", () => {
 	it("is exactly the 11 verified builder outputs for the version", () => {
 		assert.deepEqual(expectedAssets(VERSION).files, [
-			"LearnHarness-0.2.0-arm64.dmg",
-			"LearnHarness-0.2.0-arm64-mac.zip",
-			"LearnHarness-0.2.0-x64-setup.exe",
-			"LearnHarness-0.2.0-x86_64.AppImage",
-			"LearnHarness-0.2.0-amd64.deb",
-			"LearnHarness-0.2.0-arm64.dmg.blockmap",
-			"LearnHarness-0.2.0-arm64-mac.zip.blockmap",
-			"LearnHarness-0.2.0-x64-setup.exe.blockmap",
+			"GuruDrona-0.2.0-arm64.dmg",
+			"GuruDrona-0.2.0-arm64-mac.zip",
+			"GuruDrona-0.2.0-x64-setup.exe",
+			"GuruDrona-0.2.0-x86_64.AppImage",
+			"GuruDrona-0.2.0-amd64.deb",
+			"GuruDrona-0.2.0-arm64.dmg.blockmap",
+			"GuruDrona-0.2.0-arm64-mac.zip.blockmap",
+			"GuruDrona-0.2.0-x64-setup.exe.blockmap",
 			"latest-mac.yml",
 			"latest.yml",
 			"latest-linux.yml",
@@ -185,11 +185,11 @@ describe("release gate — asset inventory", () => {
 	it("passes a complete draft and names every deviation", () => {
 		assert.ok(verifyAssets(healthyRelease(VERSION), expectedAssets(VERSION)).ok);
 		const release = healthyRelease(VERSION);
-		release.assets = release.assets.filter((entry) => entry.name !== "LearnHarness-0.2.0-x64-setup.exe.blockmap");
-		release.assets.push(asset(9999, "LearnHarness-0.2.0-x64.AppImage"));
-		release.assets.push(asset(9998, "LearnHarness-0.1.0-x64-setup.exe"));
-		release.assets.push(asset(9997, "LearnHarness-0.2.0-arm64.dmg", { size: 0 }));
-		release.assets.push(asset(9996, "LearnHarness-0.2.0-arm64.dmg", { state: "starter" }));
+		release.assets = release.assets.filter((entry) => entry.name !== "GuruDrona-0.2.0-x64-setup.exe.blockmap");
+		release.assets.push(asset(9999, "GuruDrona-0.2.0-x64.AppImage"));
+		release.assets.push(asset(9998, "GuruDrona-0.1.0-x64-setup.exe"));
+		release.assets.push(asset(9997, "GuruDrona-0.2.0-arm64.dmg", { size: 0 }));
+		release.assets.push(asset(9996, "GuruDrona-0.2.0-arm64.dmg", { state: "starter" }));
 		const verdict = verifyAssets(release, expectedAssets(VERSION));
 		assert.ok(!verdict.ok);
 		const joined = verdict.errors.join("\n");
@@ -204,7 +204,7 @@ describe("release gate — asset inventory", () => {
 
 describe("release gate — updater reference hygiene", () => {
 	it("accepts bare asset names only", () => {
-		assert.ok(isPlainAssetName("LearnHarness-0.2.0-arm64.dmg"));
+		assert.ok(isPlainAssetName("GuruDrona-0.2.0-arm64.dmg"));
 		for (const bad of ["", ".", "..", "../LearnHarness.zip", "dist/LearnHarness.zip", "https://evil.example/app.zip",
 			"http://evil.example/app.zip", "file:///etc/passwd", "C:\\app.zip", "~x/app.zip", "app.zip?q=1", "app.zip#x"]) {
 			assert.equal(isPlainAssetName(bad), false, bad);
@@ -256,8 +256,8 @@ describe("release gate — update feeds", () => {
 		}, /is not a bare asset name/],
 		["reference to an asset the release does not hold", (feeds) => {
 			const e = expectedAssets(VERSION);
-			feeds["latest.yml"] = feeds["latest.yml"]!.replace(`url: ${e.win.exe}`, "url: LearnHarness-0.1.0-x64-setup.exe");
-		}, /references "LearnHarness-0\.1\.0-x64-setup\.exe" which is not an asset/],
+			feeds["latest.yml"] = feeds["latest.yml"]!.replace(`url: ${e.win.exe}`, "url: GuruDrona-0.1.0-x64-setup.exe");
+		}, /references "GuruDrona-0\.1\.0-x64-setup\.exe" which is not an asset/],
 		["size disagreeing with the uploaded asset", (feeds) => {
 			const e = expectedAssets(VERSION);
 			feeds["latest.yml"] = feeds["latest.yml"]!.replace("size: 5000", "size: 4999");
@@ -275,7 +275,7 @@ describe("release gate — update feeds", () => {
 			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`path: ${e.mac.zip}`, `path: ${e.mac.dmg}`);
 		}, /top-level path is/],
 		["mac legacy sha512 not matching files[0]", (feeds) => {
-			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`sha512: ${sha512("LearnHarness-0.2.0-arm64-mac.zip")}\nreleaseDate`, `sha512: ${sha512("tampered")}\nreleaseDate`);
+			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`sha512: ${sha512("GuruDrona-0.2.0-arm64-mac.zip")}\nreleaseDate`, `sha512: ${sha512("tampered")}\nreleaseDate`);
 		}, /top-level sha512 does not match/],
 		["missing deb entry in latest-linux.yml", (feeds) => {
 			const e = expectedAssets(VERSION);
@@ -367,9 +367,15 @@ describe("release gate — CLI (offline, repo config)", () => {
 	// intentionally stay at 0.2.0. A release version bump must not break tests.
 	const VERSION = (JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")) as { version: string }).version;
 	const TAG = `v${VERSION}`;
-	const tsxImport = fileURLToPath(import.meta.resolve("tsx"));
+	// Keep the file URL: a plain C:\ path as --import value hits the same
+	// ESM URL-scheme rejection on Windows as the script entry below.
+	const tsxImport = import.meta.resolve("tsx");
 	function run(args: string[], cwd = repoRoot) {
-		return spawnSync(process.execPath, ["--import", tsxImport, script, ...args], {
+		// Relative entry: a plain C:\ path is rejected by the ESM loader on
+		// Windows, and tsx mangles file:// entry URLs there; a relative,
+		// forward-slash path works on every platform.
+		const entry = path.relative(cwd, script).split(path.sep).join("/");
+		return spawnSync(process.execPath, ["--import", tsxImport, entry.startsWith(".") ? entry : `./${entry}`, ...args], {
 			cwd, encoding: "utf8", timeout: 60_000,
 		});
 	}
@@ -419,8 +425,8 @@ describe("release gate — CLI (offline, repo config)", () => {
 		const { root } = workspace();
 		try {
 			const release = healthyRelease(VERSION);
-			release.assets = release.assets.filter((entry) => entry.name !== `LearnHarness-${VERSION}-arm64.dmg.blockmap`);
-			release.assets.push(asset(9999, "LearnHarness-0.1.0-x64-setup.exe"));
+			release.assets = release.assets.filter((entry) => entry.name !== `GuruDrona-${VERSION}-arm64.dmg.blockmap`);
+			release.assets.push(asset(9999, "GuruDrona-0.1.0-x64-setup.exe"));
 			fs.writeFileSync(path.join(root, "releases.json"), JSON.stringify([release]));
 			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", TAG]);
 			assert.equal(result.status, 1);
@@ -439,6 +445,35 @@ describe("release gate — CLI (offline, repo config)", () => {
 			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", wrongTag]);
 			assert.equal(result.status, 1);
 			assert.match(result.stderr, /does not equal "v" \+ package\.json version/);
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("verify accepts a GuruDrona edition tag (v0.1.x) over the package version", () => {
+		const { root, release } = workspace();
+		try {
+			// The draft job names the draft after the pushed edition tag.
+			release.tag_name = "v0.1.0";
+			fs.writeFileSync(path.join(root, "releases.json"), JSON.stringify([release]));
+			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", "v0.1.0"]);
+			assert.equal(result.status, 0, String(result.stderr));
+			assert.ok(result.stdout.includes("OK: draft for v0.1.0 is complete"));
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("verify --skip-mac passes a win/linux-only draft (unsigned fork build)", () => {
+		const { root } = workspace();
+		try {
+			const release = healthyRelease(VERSION);
+			release.assets = release.assets.filter((entry) => !entry.name.includes("-arm64") && entry.name !== "latest-mac.yml");
+			fs.writeFileSync(path.join(root, "releases.json"), JSON.stringify([release]));
+			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", TAG, "--skip-mac"]);
+			assert.equal(result.status, 0, String(result.stderr));
+			assert.match(result.stdout, /6\/6 expected files present/);
+			assert.match(result.stdout, /macOS skipped: --skip-mac/);
 		} finally {
 			fs.rmSync(root, { recursive: true, force: true });
 		}

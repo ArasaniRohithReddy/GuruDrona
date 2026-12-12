@@ -1,0 +1,88 @@
+# GuruDrona upstream check — keep this fork current with LearnHarness.
+#
+# Runs weekly (and on demand). NOTE: GitHub disables scheduled workflows in
+# forks by default — enable Actions in this fork once (repo → Actions tab →
+# "I understand my workflows, go ahead and enable them") or the schedule
+# will not fire. Manual dispatch always works for maintainers.
+#
+# Default run: compare fork main vs amosblomqvist/learnharness main; if
+# upstream is ahead, open/update ONE tracking issue. Nothing is merged.
+# With the "sync" input: fast-forward this fork via the merge-upstream API
+# (conflicts make the API fail — then resolve locally with
+# scripts/gurudrona-sync-upstream.ps1/.sh and push).
+name: GuruDrona upstream check
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      sync:
+        description: "Merge upstream/main into this fork (merge-upstream API)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: gurudrona-upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare fork main with upstream main
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          DATA=$(gh api "repos/${{ github.repository }}/compare/main...amosblomqvist:main")
+          BEHIND=$(printf '%s' "$DATA" | jq -r '.ahead_by // 0')
+          BEHIND_URL=$(printf '%s' "$DATA" | jq -r '.html_url // ""')
+          echo "behind=$BEHIND" >> "$GITHUB_OUTPUT"
+          echo "compare_url=$BEHIND_URL" >> "$GITHUB_OUTPUT"
+          echo "upstream is $BEHIND commit(s) ahead of this fork"
+
+      - name: Merge upstream (requested)
+        if: ${{ inputs.sync && steps.compare.outputs.behind != '0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -X POST "repos/${{ github.repository }}/merge-upstream" -f branch=main
+          echo "Merged upstream/main. Please run a full build/test (npm ci; npm run plugins:setup; npm run plugins:build-core; npm test) locally or in CI before releasing."
+
+      - name: Open or update tracking issue
+        if: ${{ steps.compare.outputs.behind != '0' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEHIND: ${{ steps.compare.outputs.behind }}
+          COMPARE_URL: ${{ steps.compare.outputs.compare_url }}
+        run: |
+          set -euo pipefail
+          TITLE="Upstream sync available: $BEHIND new LearnHarness commit(s)"
+          BODY="Upstream [amosblomqvist/learnharness](https://github.com/amosblomqvist/learnharness) main is **$BEHIND commit(s)** ahead of this fork.
+          Compare: $COMPARE_URL
+
+          Sync options:
+          - GitHub UI: repo home → **Sync fork** button
+          - This workflow: Actions → GuruDrona upstream check → Run workflow → sync=true
+          - Local: \`./scripts/gurudrona-sync-upstream.ps1\` (or .sh) — fetches, merges, then you verify with \`npm ci; npm run plugins:setup; npm run plugins:build-core; npm test\`
+
+          Conflict-prone files (keep GuruDrona branding + both plugin ids in core-plugins.json): README.md, package.json, electron-builder.yml, core-plugins.json, .gitignore. See docs/gurudrona.md §Keeping in sync with upstream."
+          EXISTING=$(gh issue list --state open --search "in:title $TITLE" --json number --jq '.[0].number // ""')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+            echo "Updated issue #$EXISTING"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+            echo "Created tracking issue"
+          fi

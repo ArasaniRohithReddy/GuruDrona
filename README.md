@@ -6,7 +6,41 @@
   </picture>
 </p>
 
-<p align="center"><strong>An agent harness for learning.</strong></p>
+# 🪔 GuruDrona
+
+<p align="center"><strong>Your guru for difficult things — an agent harness for learning, with free hands-on cloud labs.</strong></p>
+
+**GuruDrona** is maintained by **Arasani Rohith Reddy**. It is a fork of
+[**LearnHarness**](https://github.com/amosblomqvist/learnharness) by
+**Amos Blomqvist** (AGPL-3.0 — see [LICENSE](LICENSE) and
+[NOTICE-GURUDRONA.md](NOTICE-GURUDRONA.md)). All upstream LearnHarness
+features below — Measure → Plan → Teach → Practice, the persistent knowledge
+graph, your own model keys, local-first storage — are included and kept in
+sync over time. GuruDrona adds:
+
+- **🔌 OpenCode bridge** (`plugins/gurudrona-opencode`) — your local
+  [OpenCode](https://opencode.ai) gives the teaching agents web search/fetch,
+  workspace read/write, opt-in command running, and ask-OpenCode tools.
+- **☁️ Floci cloud labs** (`plugins/gurudrona-floci-labs`) — interactive,
+  verified AWS (S3/SQS/DynamoDB), Azure (Blob/Queue/Resource Groups) and GCP
+  (Storage/Pub/Sub/Secret Manager) labs against local
+  [Floci](https://floci.io) emulators. **No cloud account, no subscription,
+  no bill** — with Docker, with the AWS native binary, or against any
+  running endpoint.
+- **💻 Online coding** (`plugins/gurudrona-coding`) — run code in 46
+  languages in the [OnlineCompiler.io](https://onlinecompiler.io) sandbox:
+  guest mode with zero setup, or your own free API key (100,000 runs/month,
+  no card) for full quota. For learners with no local toolchain installed.
+- **🔄 Upstream sync** — weekly check + one-click merge script so upstream
+  LearnHarness improvements keep flowing in (see
+  [docs/gurudrona.md](docs/gurudrona.md)).
+
+Start here: **[docs/gurudrona.md](docs/gurudrona.md)** (GuruDrona guide) ·
+upstream docs below ([docs/README.md](docs/README.md)) apply unchanged.
+
+---
+
+<p align="center"><strong>An agent harness for learning. (upstream LearnHarness)</strong></p>
 
 <p align="center">
   <a href="https://learnharness.ai">Download</a> ·

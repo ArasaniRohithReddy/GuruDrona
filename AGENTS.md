@@ -13,3 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 All design authority belongs to the human. **Never guess a design or implementation decision.** If anything is ambiguous — naming, behavior, data shapes, UX, defaults, scope boundaries, prompt wording — STOP and ask with the ask-user-question tool before proceeding. If you are "a little unsure," you are unsure: ask. A wrong guess is far more expensive than a question. Ask early, ask specific, one question per call.
 
 Concretely: first investigate and plan rigorously (asking the user design questions along the way), get the plan approved by the user, and only then implement. Implementation should be mechanical execution of an approved plan — not interpretation.
+
+# GuruDrona fork (Arasani Rohith Reddy)
+
+This checkout is GuruDrona, a fork of LearnHarness (see NOTICE-GURUDRONA.md). Approved GuruDrona design decisions are recorded in docs/gurudrona.md §"Approved design decisions" — treat those as the already-approved plan; ask before changing them. Keep the fork diff small and isolated (branding surface: README.md, package.json description, electron-builder.yml productName/publish, core-plugins.json) so upstream merges stay clean; sync via scripts/gurudrona-sync-upstream.* or the weekly upstream-check Action.

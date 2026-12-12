@@ -2,7 +2,8 @@
 
 ## User guides
 
-- [Getting started](getting-started.md) — connections, models, sessions, dictation, files, and notes imports.
+- [GuruDrona](gurudrona.md) - the GuruDrona fork: OpenCode bridge, Floci cloud labs (Docker/native/endpoint modes), and upstream sync. Read this first in this fork.
+- [Getting started](getting-started.md) - connections, models, sessions, dictation, files, and notes imports.
 - [Keyboard shortcuts](keyboard.md) — defaults, rebinding, and navigation.
 - [Claude Code](claude-code.md) — use an installed CLI and troubleshoot its connection.
 - [Custom and local models](custom-providers.md) — configure an OpenAI-compatible endpoint.

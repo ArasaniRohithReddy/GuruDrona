@@ -13,21 +13,21 @@
  * emits for this repo's electron-builder.yml, not pattern guesses:
  *
  *   mac (dmg + zip, arm64; no user artifactName there):
- *     dmg    LearnHarness-<v>-arm64.dmg       + .blockmap (createBlockmap)
- *     zip    LearnHarness-<v>-arm64-mac.zip   + .blockmap (createBlockmap;
+ *     dmg    GuruDrona-<v>-arm64.dmg       + .blockmap (createBlockmap)
+ *     zip    GuruDrona-<v>-arm64-mac.zip   + .blockmap (createBlockmap;
  *            Squirrel.Mac updates from the ZIP — it IS the updater payload)
  *     feed   latest-mac.yml — files[0] is the ZIP (writeUpdateInfoFiles
  *            sorts zip first) and the legacy top-level path/sha512 point
  *            at it.
  *   win (nsis x64; artifactName "${productName}-${version}-${arch}-setup.${ext}"):
- *     exe    LearnHarness-<v>-x64-setup.exe   + .blockmap (createBlockmap)
+ *     exe    GuruDrona-<v>-x64-setup.exe   + .blockmap (createBlockmap)
  *     feed   latest.yml — a single file entry, the exe.
  *   linux (AppImage + deb, x64; artifactName "${productName}-${version}-${arch}.${ext}"
  *            is user-forced at the linux level, so it overrides BOTH targets'
  *            default name formats, and ${arch} expands per target ext:
  *            x64→x86_64 for AppImage, x64→amd64 for deb):
- *     image  LearnHarness-<v>-x86_64.AppImage (no blockmap in 26.15.3)
- *     deb    LearnHarness-<v>-amd64.deb       (no blockmap)
+ *     image  GuruDrona-<v>-x86_64.AppImage (no blockmap in 26.15.3)
+ *     deb    GuruDrona-<v>-amd64.deb       (no blockmap)
  *     feed   latest-linux.yml — the AppImage and deb entries merged by
  *            writeUpdateInfoFiles (order not deterministic; checked as a set).
  *
@@ -104,8 +104,13 @@ type Issues = Issue[];
 // Version + expected assets
 // ---------------------------------------------------------------------------
 
-/** Verified product name spelled into every artifact (electron-builder.yml productName). */
-const PRODUCT_NAME = "LearnHarness";
+/** Verified product name spelled into every artifact (electron-builder.yml productName). GuruDrona fork: assets are GuruDrona-<version>-*. */
+const PRODUCT_NAME = "GuruDrona";
+
+/** GuruDrona edition tags (v0.1.x, …) may tag a release whose assets carry the
+ *  upstream package.json version (0.8.0): the edition series versions the fork,
+ *  the app version stays upstream-aligned for plugin compatibility. */
+export const GURUDRONA_EDITION_TAG = /^v0\.1\.\d+$/;
 
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
@@ -339,12 +344,21 @@ type FeedExpectation = {
 	first?: string;
 };
 
-export function feedExpectations(expected: ExpectedAssets): FeedExpectation[] {
-	return [
+export function feedExpectations(expected: ExpectedAssets, skipMac = false): FeedExpectation[] {
+	const all: FeedExpectation[] = [
 		{ file: expected.mac.feed, urls: [expected.mac.zip, expected.mac.dmg], first: expected.mac.zip },
 		{ file: expected.win.feed, urls: [expected.win.exe] },
 		{ file: expected.linux.feed, urls: [expected.linux.appImage, expected.linux.deb] },
 	];
+	// GuruDrona fork: unsigned fork builds have no signed macOS assets; the
+	// release workflow passes --skip-mac so win/linux feeds still gate fully.
+	return skipMac ? all.filter((e) => e.file !== expected.mac.feed) : all;
+}
+
+/** Expected files minus the macOS set (used with --skip-mac). */
+export function withoutMacAssets(expected: ExpectedAssets): ExpectedAssets {
+	const macFiles = new Set([expected.mac.dmg, expected.mac.zip, expected.mac.feed, `${expected.mac.dmg}.blockmap`, `${expected.mac.zip}.blockmap`]);
+	return { ...expected, files: expected.files.filter((f) => !macFiles.has(f)) };
 }
 
 /** An updater reference must be a bare file name: no directories, no
@@ -363,10 +377,11 @@ export function verifyMetadataFiles(
 	files: Record<string, string>,
 	release: ReleaseRecord,
 	expected: ExpectedAssets,
+	skipMac = false,
 ): { ok: true } | { ok: false; errors: Issues } {
 	const errors: Issues = [];
 	const byName = new Map(release.assets.map((asset) => [asset.name, asset]));
-	const expectations = feedExpectations(expected);
+	const expectations = feedExpectations(expected, skipMac);
 
 	for (const expectation of expectations) {
 		const content = files[expectation.file];
@@ -510,26 +525,29 @@ function fail(errors: Issues): number {
 	return 1;
 }
 
-function parseArgs(argv: string[]): { ok: true; command: string; positional: string[]; tag?: string } | { ok: false; errors: Issues } {
+function parseArgs(argv: string[]): { ok: true; command: string; positional: string[]; tag?: string; skipMac: boolean } | { ok: false; errors: Issues } {
 	const positional: string[] = [];
 	let tag: string | undefined;
+	let skipMac = false;
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i]!;
 		if (arg === "--tag") {
 			tag = argv[++i];
 			if (tag == null || tag === "") return { ok: false, errors: ["--tag needs a value"] };
+		} else if (arg === "--skip-mac") {
+			skipMac = true;
 		} else {
 			positional.push(arg);
 		}
 	}
 	const [command] = positional;
 	if (command !== "select" && command !== "verify") return { ok: false, errors: [usage()] };
-	return { ok: true, command, positional: positional.slice(1), tag };
+	return { ok: true, command, positional: positional.slice(1), tag, skipMac };
 }
 
 /** Tag ↔ version agreement + release-list load, shared by both commands. */
 function startGate(argv: string[]):
-	| { ok: true; tag: string; version: string; releases: ReleaseRecord[]; config: unknown; pkg: unknown; positional: string[] }
+	| { ok: true; tag: string; version: string; releases: ReleaseRecord[]; config: unknown; pkg: unknown; positional: string[]; skipMac: boolean }
 	| { ok: false; errors: Issues } {
 	const parsed = parseArgs(argv);
 	if (!parsed.ok) return parsed;
@@ -541,8 +559,8 @@ function startGate(argv: string[]):
 	const versioned = checkVersion(isPlainObject(repo.pkg) ? repo.pkg.version : undefined);
 	if (!versioned.ok) return versioned;
 	const expectedTag = `v${versioned.version}`;
-	if (parsed.tag !== expectedTag) {
-		return { ok: false, errors: [`tag ${parsed.tag} does not equal "v" + package.json version ("${expectedTag}")`] };
+	if (parsed.tag !== expectedTag && !GURUDRONA_EDITION_TAG.test(parsed.tag)) {
+		return { ok: false, errors: [`tag ${parsed.tag} does not equal "v" + package.json version ("${expectedTag}") and is not a GuruDrona edition tag (v0.1.x)`] };
 	}
 	const releases = loadReleases(releasesFile);
 	if (!releases.ok) return releases;
@@ -554,13 +572,14 @@ function startGate(argv: string[]):
 		config: repo.config,
 		pkg: repo.pkg,
 		positional: parsed.positional,
+		skipMac: parsed.skipMac,
 	};
 }
 
 function main(argv: string[]): number {
 	const start = startGate(argv);
 	if (!start.ok) return fail(start.errors);
-	const expected = expectedAssets(start.version);
+	const expected = start.skipMac ? withoutMacAssets(expectedAssets(start.version)) : expectedAssets(start.version);
 
 	if (argv[0] === "select") {
 		const selection = selectDraft(start.releases, start.tag, start.version);
@@ -590,19 +609,19 @@ function main(argv: string[]): number {
 	const assets = verifyAssets(selection.release, expected);
 	if (!assets.ok) errors.push(...assets.errors);
 	const files: Record<string, string> = {};
-	for (const name of [expected.mac.feed, expected.win.feed, expected.linux.feed]) {
+	for (const name of (start.skipMac ? [expected.win.feed, expected.linux.feed] : [expected.mac.feed, expected.win.feed, expected.linux.feed])) {
 		try {
 			files[name] = fs.readFileSync(path.join(metadataDir, name), "utf8");
 		} catch {
 			// verifyMetadataFiles reports the missing feed by name.
 		}
 	}
-	const metadata = verifyMetadataFiles(files, selection.release, expected);
+	const metadata = verifyMetadataFiles(files, selection.release, expected, start.skipMac);
 	if (!metadata.ok) errors.push(...metadata.errors);
 	if (errors.length > 0) return fail(errors);
 	const present = expected.files.filter((name) => selection.release.assets.some((asset) => asset.name === name));
 	console.log(`assets: ${present.length}/${expected.files.length} expected files present, non-zero size, and "uploaded"`);
-	console.log(`feeds: ${expected.mac.feed}, ${expected.win.feed}, ${expected.linux.feed} parse, carry version ${start.version}, and reference only uploaded assets by exact name`);
+	console.log(start.skipMac ? `feeds: ${expected.win.feed}, ${expected.linux.feed} parse, carry version ${start.version}, and reference only uploaded assets by exact name (macOS skipped: --skip-mac)` : `feeds: ${expected.mac.feed}, ${expected.win.feed}, ${expected.linux.feed} parse, carry version ${start.version}, and reference only uploaded assets by exact name`);
 	console.log(`OK: draft for ${start.tag} is complete and consistent — ready for the owner to review and publish.`);
 	return 0;
 }

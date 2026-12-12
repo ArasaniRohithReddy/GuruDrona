@@ -1,0 +1,65 @@
+# GuruDrona · Floci local cloud emulators (free, MIT — https://floci.io)
+#
+# AWS :4566 · Azure :4577 · GCP :4588 — no cloud account, no bill.
+# Ports are bound to loopback only. State persists in named volumes.
+#
+#   docker compose -f docker-compose.floci.yml up -d            # all three
+#   docker compose -f docker-compose.floci.yml up -d floci      # AWS only
+#   docker compose -f docker-compose.floci.yml up -d floci-az   # Azure only
+#   docker compose -f docker-compose.floci.yml up -d floci-gcp  # GCP only
+#   docker compose -f docker-compose.floci.yml down             # stop
+#
+# No Docker? AWS also ships a native binary (scripts/floci.ps1 native /
+# scripts/floci.sh native). Azure/GCP publish Docker images only upstream —
+# for those, run the image anywhere (Podman, a VM, CI) and point the plugin's
+# endpoint settings at it. See docs/gurudrona.md §Floci modes.
+#
+# The /var/run/docker.sock mount lets Docker-backed services (Lambda, RDS,
+# Azure Functions, Cloud Run, …) spawn real containers. On Windows with
+# Docker Desktop use the override instead:
+#   docker compose -f docker-compose.floci.yml -f docker-compose.floci.windows.yml up -d
+
+services:
+  floci: # AWS emulator — drop-in LocalStack replacement, port 4566
+    image: floci/floci:latest
+    container_name: gurudrona-floci-aws
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      FLOCI_STORAGE_MODE: hybrid
+      FLOCI_DEFAULT_REGION: us-east-1
+    volumes:
+      - floci-aws-data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  floci-az: # Azure emulator — Blob/Queue/Table/Functions/Key Vault/…, port 4577
+    image: floci/floci-az:latest
+    container_name: gurudrona-floci-az
+    ports:
+      - "127.0.0.1:4577:4577"
+    environment:
+      FLOCI_AZ_STORAGE_MODE: hybrid
+    volumes:
+      - floci-az-data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  floci-gcp: # GCP emulator — GCS/Pub/Sub/Firestore/Secret Manager/…, port 4588
+    image: floci/floci-gcp:latest
+    container_name: gurudrona-floci-gcp
+    ports:
+      - "127.0.0.1:4588:4588"
+    environment:
+      FLOCI_GCP_STORAGE_MODE: hybrid
+      FLOCI_GCP_HOSTNAME: floci-gcp
+      FLOCI_GCP_BASE_URL: http://floci-gcp:4588
+    volumes:
+      - floci-gcp-data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  floci-aws-data:
+  floci-az-data:
+  floci-gcp-data:

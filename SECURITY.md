@@ -59,3 +59,16 @@ Out of scope:
 - attacks that already require running code as your OS user;
 - bugs in third-party model or service providers themselves (report those to the provider);
 - automated scanner output without a demonstrated impact on LearnHarness.
+
+---
+
+## GuruDrona fork addendum (ArasaniRohithReddy/GuruDrona)
+
+This fork adds the OpenCode bridge, Floci labs, and online-coding plugins.
+For vulnerabilities in those additions (or in this fork's packaging/release
+workflow), report privately to the fork maintainer via GitHub private
+vulnerability reporting on
+<https://github.com/ArasaniRohithReddy/GuruDrona/security/advisories/new>
+instead of a public issue. Vulnerabilities in upstream LearnHarness itself
+should still be reported following the upstream policy above; the fork syncs
+upstream fixes via the weekly upstream check (see docs/gurudrona.md).
