@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "gurudrona-opencode",
+  "name": "GuruDrona · OpenCode bridge",
+  "version": "0.1.0",
+  "minAppVersion": "0.4.1",
+  "description": "Wires your local OpenCode into GuruDrona teaching: web search/fetch, workspace read/write, opt-in command running, and ask-OpenCode tools for the prober, teacher and practice agents. Uses your installed OpenCode CLI (or a local opencode serve); no cloud account needed for OpenCode itself.",
+  "author": "Arasani Rohith Reddy (GuruDrona fork of LearnHarness)",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}

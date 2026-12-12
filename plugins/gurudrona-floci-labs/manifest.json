@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "gurudrona-floci-labs",
+  "name": "GuruDrona · Floci labs",
+  "version": "0.1.0",
+  "minAppVersion": "0.4.1",
+  "description": "Interactive, free AWS/Azure/GCP hands-on labs against local Floci emulators (AWS :4566, Azure :4577, GCP :4588) — no cloud subscription. Works with Docker/Podman, the AWS native binary, or any running endpoint; without an emulator it falls back to predict/manual marking, never a fake pass.",
+  "author": "Arasani Rohith Reddy (GuruDrona fork of LearnHarness)",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}
