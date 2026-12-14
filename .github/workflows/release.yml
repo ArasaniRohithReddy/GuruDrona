@@ -81,7 +81,7 @@ jobs:
         with:
           script: |
             const {owner, repo} = context.repo;
-            const tag = process.env.DRAFT_TAG || context.ref.replace(/^refs\/tags\//, "");
+            const tag = (typeof process !== "undefined" && process.env.DRAFT_TAG) || context.ref.replace(/^refs\/tags\//, "");
             const version = tag.slice(1);
             const releases = await github.paginate(github.rest.repos.listReleases, {
               owner, repo, per_page: 100,

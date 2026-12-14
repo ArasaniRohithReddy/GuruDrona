@@ -353,7 +353,7 @@ describe("desktop release workflow", () => {
 	const draft = workflow.jobs.draft;
 	const packaging = workflow.jobs.package;
 	assert.ok(draft && packaging);
-	const prepare = draft.steps[0];
+	const prepare = draft.steps.find(step => step.uses === "actions/github-script@v9");
 	assert.ok(prepare?.with);
 	const script = prepare.with.script;
 	assert.ok(script);
