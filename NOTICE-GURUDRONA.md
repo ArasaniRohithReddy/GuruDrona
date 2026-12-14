@@ -20,6 +20,11 @@ a file below says otherwise.
   workspace file tools, opt-in command runner, ask-OpenCode via CLI/server).
 - `plugins/gurudrona-floci-labs/` — interactive Floci cloud labs plugin.
 - `plugins/gurudrona-coding/` — OnlineCompiler.io online code runner plugin.
+- `plugins/gurudrona-certifications/` — certification tracks, mock exams,
+  learning games and XP progress plugin. Its feature patterns were inspired
+  by a reverse-engineering teardown of MSDEVBUILD Azure
+  (`docs/reverse-engineering/msdevbuild-azure.md`); all lesson and question
+  content in the plugin is original GuruDrona material.
 - `docker-compose.floci.yml`, `docker-compose.floci.windows.yml` — local
   Floci emulator definitions.
 - `scripts/floci.ps1`, `scripts/floci.sh` — Floci launchers

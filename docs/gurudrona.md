@@ -84,6 +84,33 @@ local files, and anything touching the learner's machine run locally
 Upstream's `coding-questions` plugin remains the local-execution path;
 this plugin is the no-install path.
 
+## Certifications (exam tracks, mock exams, games)
+
+Plugin: [`plugins/gurudrona-certifications`](../plugins/gurudrona-certifications/README.md).
+Sidebar **GuruDrona · Certifications**. Inspired by the free
+certification-learning patterns of
+[MSDEVBUILD Azure](https://azure.msdevbuild.com) — see the REA teardown in
+[reverse-engineering/msdevbuild-azure.md](reverse-engineering/msdevbuild-azure.md)
+(evidence ledger E1–E13, adoption mapping, and what was deliberately not
+adopted). All GuruDrona lesson/question content is original practice
+material, not real exam questions, and the plugin is not affiliated with
+Microsoft.
+
+- **Tracks** — AZ-900 starter curriculum (3 domains, 12 five-step lessons:
+  30-second answer → hands-on → explanation → exam tip → quiz) and an
+  AI-901 outline track taught live by the agent.
+- **Mock exam room** — timed full/quick/domain exams with flag-for-review,
+  a review grid, resume-after-restart, per-domain score reports on the
+  1000-point scale (700 to pass).
+- **Games & progress** — daily challenge (seeded, same for everyone that
+  day), Sort It!, Match the Pairs, Who Am I?, term of the day, XP/levels
+  (Seed → Guru), daily streaks and badges — all stored locally in the
+  plugin data directory.
+- **Agent tools** — `gurudrona_cert_progress`, `gurudrona_cert_question`
+  (least-seen-first quizzing in sessions), `gurudrona_award_xp`
+  (evidence-based, capped). Hands-on steps point at real Floci labs and
+  the online-coding runner rather than simulated portals.
+
 ## Floci labs — Azure/GCP/AWS without a subscription
 
 [Floci](https://floci.io) (MIT) emulates real cloud APIs locally:

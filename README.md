@@ -30,6 +30,11 @@ everything in a persistent knowledge graph — across sessions, on your machine.
   languages in the [OnlineCompiler.io](https://onlinecompiler.io) sandbox:
   guest mode with zero setup, or your own free API key
   (100,000 runs/month). For learners with no local toolchain installed.
+- **🎓 Certifications** (`plugins/gurudrona-certifications`) — exam tracks
+  (AZ-900 starter curriculum, AI-901 outline) with five-step lessons, a
+  timed mock-exam room with per-domain scoring, daily challenges, learning
+  games, and XP/levels/streaks/badges. Inspired by MSDEVBUILD Azure; all
+  questions are original practice material.
 - **🔄 Upstream sync** — weekly check plus one-click merge scripts keep
   upstream improvements flowing in (see [docs/gurudrona.md](docs/gurudrona.md)).
 
