@@ -31,3 +31,5 @@ xai-credentials.json*
 .fresh-data/
 # GuruDrona: Floci native binaries + logs/pids downloaded by scripts/floci.*
 .floci-bin/
+
+__pycache__/

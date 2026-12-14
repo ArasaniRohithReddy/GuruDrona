@@ -1,122 +1,103 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lh_banner_dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/lh_banner_light.png">
-    <img src="docs/assets/lh_banner_light.png" alt="LearnHarness" width="640">
-  </picture>
-</p>
-
 # 🪔 GuruDrona
 
-<p align="center"><strong>Your guru for difficult things — an agent harness for learning, with free hands-on cloud labs.</strong></p>
+<p align="center"><strong>Your guru for difficult things — an agent harness for learning, with free hands-on cloud labs and online coding.</strong></p>
 
-**GuruDrona** is maintained by **Arasani Rohith Reddy**. It is a fork of
-[**LearnHarness**](https://github.com/amosblomqvist/learnharness) by
-**Amos Blomqvist** (AGPL-3.0 — see [LICENSE](LICENSE) and
-[NOTICE-GURUDRONA.md](NOTICE-GURUDRONA.md)). All upstream LearnHarness
-features below — Measure → Plan → Teach → Practice, the persistent knowledge
-graph, your own model keys, local-first storage — are included and kept in
-sync over time. GuruDrona adds:
+<p align="center">
+  <a href="https://github.com/ArasaniRohithReddy/GuruDrona/releases/latest">Download</a> ·
+  <a href="docs/gurudrona.md">GuruDrona guide</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="https://github.com/ArasaniRohithReddy/GuruDrona/issues">Issues</a>
+</p>
 
-- **🔌 OpenCode bridge** (`plugins/gurudrona-opencode`) — your local
-  [OpenCode](https://opencode.ai) gives the teaching agents web search/fetch,
-  workspace read/write, opt-in command running, and ask-OpenCode tools.
+GuruDrona uses AI agents to plan and teach lessons from your current
+understanding to your goal. It measures what you know, maps the prerequisites,
+teaches one reasoning step at a time, drills you until it sticks, and remembers
+everything in a persistent knowledge graph — across sessions, on your machine.
+
+## What's new in GuruDrona
+
+- **🔌 OpenCode bridge** (`plugins/gurudrona-opencode`) — your locally
+  installed [OpenCode](https://opencode.ai) gives the teaching agents web
+  search/fetch, workspace read/write, opt-in command running, and
+  ask-OpenCode tools. CLI transport by default; `opencode serve` optional.
 - **☁️ Floci cloud labs** (`plugins/gurudrona-floci-labs`) — interactive,
   verified AWS (S3/SQS/DynamoDB), Azure (Blob/Queue/Resource Groups) and GCP
   (Storage/Pub/Sub/Secret Manager) labs against local
   [Floci](https://floci.io) emulators. **No cloud account, no subscription,
-  no bill** — with Docker, with the AWS native binary, or against any
-  running endpoint.
+  no bill** — with Docker, with the AWS native binary (no Docker needed),
+  or against any running endpoint.
 - **💻 Online coding** (`plugins/gurudrona-coding`) — run code in 46
   languages in the [OnlineCompiler.io](https://onlinecompiler.io) sandbox:
-  guest mode with zero setup, or your own free API key (100,000 runs/month,
-  no card) for full quota. For learners with no local toolchain installed.
-- **🔄 Upstream sync** — weekly check + one-click merge script so upstream
-  LearnHarness improvements keep flowing in (see
-  [docs/gurudrona.md](docs/gurudrona.md)).
+  guest mode with zero setup, or your own free API key
+  (100,000 runs/month). For learners with no local toolchain installed.
+- **🔄 Upstream sync** — weekly check plus one-click merge scripts keep
+  upstream improvements flowing in (see [docs/gurudrona.md](docs/gurudrona.md)).
 
-Start here: **[docs/gurudrona.md](docs/gurudrona.md)** (GuruDrona guide) ·
-upstream docs below ([docs/README.md](docs/README.md)) apply unchanged.
+Everything else — the Measure → Plan → Teach → Practice loop, knowledge graph,
+bring-your-own-model-key providers (30+), web research, dictation, files,
+themes, flashcards/coding-questions/drawing-pad/rich-code-blocks plugins —
+comes from upstream and is fully included.
 
----
+## Install
 
-<p align="center"><strong>An agent harness for learning. (upstream LearnHarness)</strong></p>
+- **[Latest GuruDrona release](https://github.com/ArasaniRohithReddy/GuruDrona/releases/latest)** —
+  Windows `.exe` installer (unsigned), Linux AppImage/.deb.
+  macOS builds follow once signing is configured (build from source meanwhile).
+- **From source:** `npm ci && npm run plugins:setup && npm run dev`
+  → http://localhost:3000 — then pick your models (see
+  [Getting started](docs/getting-started.md)) and enable the GuruDrona
+  plugins in Settings → Core plugins.
 
-<p align="center">
-  <a href="https://learnharness.ai">Download</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="https://github.com/amosblomqvist/learnharness/issues">Issues</a> ·
-  <a href="https://discord.gg/5tCHHQEB2e">Discord</a>
-</p>
+## Quick start with the additions
 
-LearnHarness uses AI agents to plan and teach lessons from your current understanding to your goal. It builds a detailed picture of what you understand and how you reason. That picture is updated as you learn.
+```bash
+# Floci — all three clouds locally, loopback only
+docker compose -f docker-compose.floci.yml up -d
+# …or AWS without Docker:
+./scripts/floci.ps1 up aws -Mode native    # Windows
+./scripts/floci.sh up aws --mode native    # macOS/Linux
+```
 
-Instead of just giving you an explanation, it uses your answers and thinking to decide what you need next. Teaching builds understanding one reasoning step at a time. Practice makes it usable. A persistent knowledge graph carries it across sessions.
+Then open **GuruDrona · Floci labs**, **GuruDrona · OpenCode** (check its
+status card against your installed `opencode`), and
+**GuruDrona · Online coding** in the sidebar. Full guide:
+[docs/gurudrona.md](docs/gurudrona.md).
 
-![LearnHarness teaching session](docs/assets/teaching-session.png)
-
-## How it works
-
-1. **Measure.** Before teaching, the agent finds where your understanding ends on each part the lesson depends on. Your answers, confidence, and thinking show it where to start.
-2. **Plan.** It works out a dependency map from that starting point to your goal. You can see the plan, and the lesson adapts when your understanding turns out different.
-3. **Teach.** Each step builds on something you already understand. You predict, get an explanation, and check your understanding. Confusions are repaired before anything is built on them. The aim is for the goal to feel obviously true, not merely familiar.
-4. **Practice.** Separate sessions pose varied problems that require the right knowledge to come to mind without being named first. Problems and hints adapt to your reasoning.
-
-**Think out loud.** The thinking fields let you explain your reasoning, uncertainties, and reactions in your own words. This is how the agent gets a detailed picture rather than just a record of right and wrong answers. You can type or use dictation.
-
-**Bring your files.** In the desktop app, attach PDFs, photos, or any other file with the paperclip, or drag them in. The file stays where it is: the message carries its path, and the agent reads it from there.
-
-The agent can also research questions in the background, create visual explanations, show your own images in the lesson and mark them up with arrows and labels (including figures it crops straight out of your PDFs, such as lecture slides), and build interactive demonstrations.
-
-## Knowledge that carries forward
-
-What you are taught accumulates as propositions and reasoning chains: individual claims and the premises that lead to them. The graph shows this structure, with links back to the source sessions. You can also import notes.
-
-Future teaching sessions can read the graph instead of starting from scratch. Practice sessions can draw their material from it. It stores the ideas and their connections, not ratings of your ability.
-
-![LearnHarness knowledge graph](docs/assets/knowledge-graph.png)
-
-## Download and get started
-
-**[Download from learnharness.ai](https://learnharness.ai)** · [GitHub Releases](https://github.com/amosblomqvist/learnharness/releases)
-
-- **macOS (Apple Silicon):** signed and notarized DMG. Drag the app to Applications.
-- **Windows (x64):** run the installer. It is currently unsigned; Windows may show an “unknown publisher” or SmartScreen warning.
-- **Linux (x64):** make the AppImage executable and open it, or install the Debian/Ubuntu `.deb`.
-
-Choose your models, then start a session with what you want to understand. You can use provider API keys, supported subscription connections in the desktop app, an installed [Claude Code CLI](docs/claude-code.md), or a [custom OpenAI-compatible endpoint](docs/custom-providers.md), including a local model server. Dictation supports cloud services, a custom transcription server, and on-device Parakeet with an explicitly downloaded speech model. Web search uses separate service keys. Web research can use a Tavily, Brave, Exa, Firecrawl, or Ollama key in Settings → Providers → Search. Ollama search uses its hosted service, not a local model server.
-
-See [Getting started](docs/getting-started.md) for model setup, dictation, files, and notes imports, and [context, caching, and costs](docs/compaction-accounting.md) for advanced cache preferences.
-
-All three platforms support in-app updates.
-
-## Your keys, your data
-
-- **Your keys and models.** No LearnHarness subscription or markup. Billing depends on your provider, CLI configuration, subscription, or local setup. The live cost meter estimates known API costs, not subscription, CLI, or custom-endpoint charges.
-- **Local storage.** Your chats, graph, settings, and API keys live on your machine. Learning records are plain files you can inspect.
-- **External services.** Models run through your configured providers. Model requests send the context needed for the task; web research and dictation also contact external services. Local storage does not mean offline processing.
-- **Inspectable behavior.** System prompts are visible and editable. The app is open source under the AGPL-3.0 license.
-
-## Development and support
+## Development
 
 ```bash
 npm ci
 npm run plugins:setup
 npm run dev        # http://localhost:3000
-npm test           # fixtures and fake providers
+npm test
 ```
 
-See the [documentation index](docs/README.md) for all guides, [development](docs/development.md) for setup and checks, [architecture](docs/architecture.md) for the runtime, [keyboard shortcuts](docs/keyboard.md), [themes](docs/themes.md) for the theme file format, and [desktop builds and releases](docs/desktop-release.md).
+See [Development](docs/development.md), [Architecture](docs/architecture.md),
+and [docs/gurudrona.md](docs/gurudrona.md) for GuruDrona specifics.
 
-For trusted local plugins, start with the [authoring guide and capability map](docs/plugin-authoring.md). It links the question, practice-problem, submission, view-context and UI contracts. Use [`examples/plugins/`](examples/plugins/) for small runnable templates, [`plugins/`](plugins/) for feature source projects, and the [host architecture](docs/plugin-architecture.md) for internals.
+## Your keys, your data
 
-Questions, bug reports, and feature requests: [GitHub Issues](https://github.com/amosblomqvist/learnharness/issues).
+- **Your keys and models.** No GuruDrona subscription or markup — billing is
+  whatever your chosen provider/CLI charges.
+- **Local storage.** Chats, graph, settings and keys live on your machine as
+  plain files. Learning records persist across sessions by design.
+- **Open source.** GuruDrona is AGPL-3.0 (see below). System prompts are
+  visible and editable.
 
-Security vulnerabilities: report privately as described in [SECURITY.md](SECURITY.md), not in public issues.
+## Credits
+
+GuruDrona is maintained by **Arasani Rohith Reddy**
+([@ArasaniRohithReddy](https://github.com/ArasaniRohithReddy)). It is a fork of
+[**LearnHarness**](https://github.com/amosblomqvist/learnharness) by
+**Amos Blomqvist** — the teaching loop, knowledge graph, desktop/web app and
+core plugins are upstream work (17k★ and counting). GuruDrona additions
+(OpenCode bridge, Floci labs, online coding, sync tooling) are listed in
+[NOTICE-GURUDRONA.md](NOTICE-GURUDRONA.md), which also credits the
+third-party services GuruDrona calls (Floci, MIT; OpenCode, MIT;
+OnlineCompiler.io).
 
 ## License
 
-[AGPL-3.0](LICENSE)
-
-The app is free and open forever. If we ever charge for anything, it will be for convenience — managed keys, hosting — never for features you can run locally.
+[AGPL-3.0](LICENSE) — free and open forever. If anything is ever charged for,
+it will be for convenience (hosting, managed keys), never for features you
+can run locally.

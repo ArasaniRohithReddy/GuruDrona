@@ -4,7 +4,7 @@ import type {
   PluginBackendContext, PluginBadgeProps, PluginButtonColors, PluginButtonColorState, PluginButtonProps, PluginFrontendContext, PluginKnowledgePickerProps, PluginSettingsRow,
   PluginStandardComposerProps, PluginSurfaceProps, PluginSurfaceTarget, PluginTreeProps, PluginUi, PluginWidgetHandle, PluginWidgetOptions,
   PluginFocusableWidgetHandle, PluginOptionListProps, PluginAnsweredOptionsProps, PluginConfidencePickerProps, PluginConfidenceReadoutProps, PluginInputProps,
-} from "learnharness-plugin-api";
+} from "gurudrona-plugin-api";
 import type { mountGallery } from "../src/gallery.ts";
 import type { REQUIRED_UI_METHODS } from "../src/main.ts";
 

@@ -10,8 +10,8 @@ const { repointDesktopEntries } = require("../electron/desktop-entry.cjs");
 const fs: typeof import("node:fs") = require("node:fs");
 const posixOnly = { skip: process.platform === "win32" && "POSIX filesystem semantics" };
 
-const oldPath = "/home/u/.local/bin/LearnHarness-0.6.1-x86_64.AppImage";
-const newPath = "/home/u/.local/bin/LearnHarness-0.7.0-x86_64.AppImage";
+const oldPath = "/home/u/.local/bin/GuruDrona-0.6.1-x86_64.AppImage";
+const newPath = "/home/u/.local/bin/GuruDrona-0.7.0-x86_64.AppImage";
 const roots: string[] = [];
 after(() => { for (const root of roots) rmSync(root, { recursive: true, force: true }); });
 
@@ -27,7 +27,7 @@ function applications(files: Record<string, string>) {
 it("repoints Exec and TryExec at the renamed AppImage and leaves every other line alone", () => {
 	const entry = [
 		"[Desktop Entry]",
-		"Name=LearnHarness",
+		"Name=GuruDrona",
 		`Comment=Installed from ${oldPath}`,
 		`Exec="${oldPath}" --no-sandbox %U`,
 		`TryExec = ${oldPath}`,
@@ -44,7 +44,7 @@ it("repoints Exec and TryExec at the renamed AppImage and leaves every other lin
 	assert.deepEqual(repointDesktopEntries({ dir, oldPath, newPath }), { rewritten: [join(dir, "learnharness.desktop")], failed: [] });
 	assert.equal(readFileSync(join(dir, "learnharness.desktop"), "utf8"), [
 		"[Desktop Entry]",
-		"Name=LearnHarness",
+		"Name=GuruDrona",
 		`Comment=Installed from ${oldPath}`,
 		`Exec="${newPath}" --no-sandbox %U`,
 		`TryExec = ${newPath}`,
@@ -103,8 +103,8 @@ it("matches immediate executable tokens only; does not rewrite arguments or unfa
 });
 
 it("preserves CRLF, spacing, quotes, exact arguments and missing final newline", () => {
-	const old = "/home/u/My Apps/LearnHarness-1.AppImage";
-	const next = "/home/u/My Apps/LearnHarness-2.AppImage";
+	const old = "/home/u/My Apps/GuruDrona-1.AppImage";
+	const next = "/home/u/My Apps/GuruDrona-2.AppImage";
 	const text = `[Desktop Entry]\r\nExec =  "${old}" --file "${old}" %U\r\nTryExec = ${old}`;
 	const dir = applications({ "entry.desktop": text });
 	assert.deepEqual(repointDesktopEntries({ dir, oldPath: old, newPath: next }).rewritten, [join(dir, "entry.desktop")]);
@@ -112,7 +112,7 @@ it("preserves CRLF, spacing, quotes, exact arguments and missing final newline",
 });
 
 it("leaves unsupported escaped paths and invalid UTF-8 untouched", () => {
-	const escaped = String.raw`/home/u/My\sApps/LearnHarness-1.AppImage`;
+	const escaped = String.raw`/home/u/My\sApps/GuruDrona-1.AppImage`;
 	const dir = applications({ "escaped.desktop": `[Desktop Entry]\nExec="${escaped}"\n`, "invalid.desktop": "" });
 	const invalid = Buffer.concat([Buffer.from(`[Desktop Entry]\nExec=${oldPath}\n# `), Buffer.from([0xff])]);
 	writeFileSync(join(dir, "invalid.desktop"), invalid);

@@ -171,7 +171,7 @@ for (const asset of [
 	"public/fonts/cmunbx.ttf",
 	"public/siwc/chatgpt-logo-white.svg",
 	"public/worklets/pcm-capture.js",
-	"public/plugin-authoring/learnharness-plugins.zip",
+	"public/plugin-authoring/gurudrona-plugins.zip",
 	"src/agent/system-prompt.md",
 	// Same fragment grammar as src/core/prompt-segments.ts; all five roles/appendices.
 	...["teacher", "prober", "practice", "shared", "side-chat"].flatMap((dir) => sourceFiles(`${promptDir}/${dir}`, /^\d+-[\w.-]+\.md$/)),

@@ -93,7 +93,7 @@ export function createCommunityPluginCatalog(deps: { fetch?: typeof fetch; getHo
 		try { return await fn(); }
 		catch (error) {
 			// Host may come from another Next route bundle.
-			if (error && typeof error === "object" && Reflect.get(error, Symbol.for("learnharness.plugin-host-error"))) {
+			if (error && typeof error === "object" && Reflect.get(error, Symbol.for("gurudrona.plugin-host-error"))) {
 				const expected = error as PluginHostError;
 				return json({ error: expected.message }, expected.status);
 			}

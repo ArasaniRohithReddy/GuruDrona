@@ -22,7 +22,7 @@ import { catalogTreeDigest, publishCatalogFiles, removeCatalogFiles } from "./co
 export class PluginHostError extends Error {
 	constructor(public readonly status: number, message: string) {
 		super(message); this.name = "PluginHostError";
-		Object.defineProperty(this, Symbol.for("learnharness.plugin-host-error"), { value: true });
+		Object.defineProperty(this, Symbol.for("gurudrona.plugin-host-error"), { value: true });
 	}
 }
 /** Works across Next module instances holding the same process-global host. */
@@ -30,7 +30,7 @@ export function isPluginHostError(error: unknown): error is { status: number; me
 	if (!error || typeof error !== "object") return false;
 	try {
 		const value = error as Record<string | symbol, unknown>;
-		return value[Symbol.for("learnharness.plugin-host-error")] === true &&
+		return value[Symbol.for("gurudrona.plugin-host-error")] === true &&
 			typeof value.message === "string" && typeof value.status === "number" &&
 			[400, 404, 409, 413, 500, 503].includes(value.status);
 	} catch { return false; }

@@ -405,7 +405,7 @@ function parsePluginManifestFields(value: unknown, folder: string, compatibility
 		const actual = version(compatibility.appVersion);
 		for (let i = 0; i < 3; i++) {
 			if (actual[i]! > required[i]!) break;
-			if (actual[i]! < required[i]!) throw new Error(`Requires LearnHarness ${m.minAppVersion} or newer`);
+			if (actual[i]! < required[i]!) throw new Error(`Requires GuruDrona ${m.minAppVersion} or newer`);
 		}
 	}
 	for (const key of ["description", "author"] as const) {

@@ -1,4 +1,4 @@
-/** Adapted from hrdkj/learnharness, codex/handwriting-contribution (48dd022).
+/** Adapted from hrdkj/gurudrona, codex/handwriting-contribution (48dd022).
  * See THIRD-PARTY.md. Coordinates and pressure remain in unrestricted world space. */
 export interface Point { x: number; y: number; pressure: number }
 /** A "clear" entry has no points: it hides everything before it, and Undo removes it. */

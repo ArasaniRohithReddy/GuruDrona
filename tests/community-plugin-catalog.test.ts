@@ -531,7 +531,7 @@ test("generated website verifier shares package acceptance, metadata, errors and
 		}
 		const future = valid("", { minAppVersion: "2.0.0" });
 		assert.equal(verify(future, {}).manifest.minAppVersion, "2.0.0");
-		assert.throws(() => verify(future, { appVersion: "0.7.0" }), /Requires LearnHarness 2.0.0/);
+		assert.throws(() => verify(future, { appVersion: "0.7.0" }), /Requires GuruDrona 2.0.0/);
 		assert.throws(() => verify(valid("", { apiVersion: 2 }), {}), /Unsupported plugin apiVersion/);
 		assert.throws(() => verify(valid("", { main: "missing.js" }), {}), /Missing or empty build file: missing.js/);
 		assert.throws(() => verify(valid("other-plugin/dist/"), {}), /Plugin id must match/);

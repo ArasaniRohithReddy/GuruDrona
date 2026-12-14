@@ -83,7 +83,7 @@ it("the real app window (main.cjs createWindow) pops the menu for a misspelled w
 		static getAllWindows() { return []; }
 	}
 	const app = Object.assign(new EventEmitter(), {
-		isPackaged: true, name: "LearnHarness", setName() {},
+		isPackaged: true, name: "GuruDrona", setName() {},
 		getPath: () => "/fixture/user-data", setPath() {},
 		requestSingleInstanceLock: () => false, quit() {}, whenReady: async () => {},
 	});

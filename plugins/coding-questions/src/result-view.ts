@@ -1,4 +1,4 @@
-import type { PluginFrontendContext } from "learnharness-plugin-api";
+import type { PluginFrontendContext } from "gurudrona-plugin-api";
 import { mountDisclosure } from "./disclosure.ts";
 import type { CodingTestResult } from "./test-result.ts";
 

@@ -706,7 +706,7 @@ describe("plugin frontend surface and native importer", () => {
 			assert.equal(help.contains(refresh), false);
 			const download = document.querySelector('[data-testid="plugin-authoring-help"] [data-testid="download-plugin-authoring"]')!;
 			assert.equal(help.contains(download), false);
-			assert.equal(download.getAttribute("href"), "/plugin-authoring/learnharness-plugins.zip");
+			assert.equal(download.getAttribute("href"), "/plugin-authoring/gurudrona-plugins.zip");
 			assert.equal(download.hasAttribute("download"), true);
 			assert.ok(installed.contains(refresh));
 			assert.equal(document.querySelector('[aria-label="Open plugins folder"]'), null, "browser has no native folder action");

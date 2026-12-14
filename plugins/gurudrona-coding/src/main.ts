@@ -1,4 +1,4 @@
-import type { PluginFrontendContext, PluginSettingsSchema, PluginWidgetHandle } from "learnharness-plugin-api";
+import type { PluginFrontendContext, PluginSettingsSchema, PluginWidgetHandle } from "gurudrona-plugin-api";
 import { DEFAULT_SETTINGS, languageCatalog, parseSettings, type Settings } from "./contract.ts";
 
 type SettingsWithKey = Settings & { hasApiKey?: boolean };

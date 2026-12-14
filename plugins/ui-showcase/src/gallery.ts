@@ -2,7 +2,7 @@ import type {
   PluginFrontendContext, PluginModelValue, PluginThinkingPickerProps, PluginStandardComposerProps,
   PluginSettingsSchema, PluginWidgetHandle,
   PluginThinkingPickerProps as ThinkingProps, PluginButtonProps,
-} from "learnharness-plugin-api";
+} from "gurudrona-plugin-api";
 import { Scope, button, element, example, family, note, readout, row } from "./dom.ts";
 import { mountOverlayExamples, openPageSurfaceDemo } from "./surfaces.ts";
 import { mountTreeDemo } from "./tree.ts";

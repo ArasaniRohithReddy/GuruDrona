@@ -30,7 +30,7 @@ Recorded so future contributors don't re-guess them (see `AGENTS.md`):
 | OpenCode depth | Plugin tools via local OpenCode (CLI transport default, `opencode serve` optional) |
 | Floci depth | Compose + interactive lab plugin with verified step checkers |
 | Coding help | OnlineCompiler.io runner plugin: guest mode zero-config, or the user's own free API key (100k runs/mo); remote runs cannot reach localhost, Floci work stays local |
-| Branding | User-facing rename (productName, README, descriptions, update feed); internal ids/paths (`learnharness` package name, appId, storage) unchanged for compatibility |
+| Branding | Full rename — GuruDrona everywhere user-visible (app/product/package/desktop/appId, docs, UI copy, skills, plugin-API name, update feed); LearnHarness remains only as credit plus a few internal protocol/storage identifiers (`LH_*` keys, tool namespace, binding marker, upstream service URLs) kept for data compatibility |
 | No-Docker users | First-class: AWS native binary, endpoint-only mode, Podman/`DOCKER_HOST`, and predict/manual fallback marking (never a fake pass) |
 | Upstream sync | Weekly Action + merge script; small isolated fork diff so merges stay clean |
 | Repo | `ArasaniRohithReddy/GuruDrona` (public fork) |

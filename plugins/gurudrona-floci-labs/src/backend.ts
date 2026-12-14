@@ -4,7 +4,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { Type } from "typebox";
-import type { PluginBackendContext } from "learnharness-plugin-api";
+import type { PluginBackendContext } from "gurudrona-plugin-api";
 import {
   azureConnectionString, emptyProgress, endpointFor, parseProgress, parseSettingChange,
   parseSettings, substituteTokens, type ProgressState, type Settings,

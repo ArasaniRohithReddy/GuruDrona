@@ -11,7 +11,7 @@ export interface LocalSttDeps {
 }
 
 // The gate and child must be shared across route bundles and dev reloads.
-const GLOBAL_KEY = Symbol.for("learnharness.localStt");
+const GLOBAL_KEY = Symbol.for("gurudrona.localStt");
 function localSttDeps(): LocalSttDeps {
 	const store = globalThis as unknown as Record<symbol, LocalSttDeps | undefined>;
 	return (store[GLOBAL_KEY] ??= {

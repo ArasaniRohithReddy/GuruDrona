@@ -1,4 +1,4 @@
-import type { PluginFrontendContext, PluginSessionViewInput } from "learnharness-plugin-api";
+import type { PluginFrontendContext, PluginSessionViewInput } from "gurudrona-plugin-api";
 
 export interface Reference {
   label: string;

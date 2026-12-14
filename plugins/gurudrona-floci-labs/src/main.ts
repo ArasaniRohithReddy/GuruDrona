@@ -1,4 +1,4 @@
-import type { PluginFrontendContext, PluginSettingsSchema, PluginWidgetHandle } from "learnharness-plugin-api";
+import type { PluginFrontendContext, PluginSettingsSchema, PluginWidgetHandle } from "gurudrona-plugin-api";
 import { DEFAULT_SETTINGS, parseProgress, parseSettings, type ProgressState, type Settings } from "./contract.ts";
 import { CLOUDS, CLOUD_IDS, type CloudId, type Lab } from "./labs.ts";
 

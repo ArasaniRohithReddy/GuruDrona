@@ -27,11 +27,14 @@ a file below says otherwise.
 - `scripts/gurudrona-sync-upstream.ps1`, `scripts/gurudrona-sync-upstream.sh`,
   `.github/workflows/gurudrona-upstream-check.yml` — upstream sync tooling.
 - `docs/gurudrona.md` — GuruDrona guide and approved design decisions.
-- User-facing branding (README header, package description, desktop
-  `productName`, update-feed owner/repo) and `opencode.json`.
-  Internal identifiers (package name `learnharness`, appId, storage paths,
-  plugin host APIs) are intentionally unchanged for update/plugin
-  compatibility.
+- Branding throughout the repo (README, docs, UI copy, package/desktop/app
+  names, skills and plugin-API names, update-feed owner/repo) and
+  `opencode.json`. A few internal identifiers are intentionally unchanged
+  for data/protocol compatibility: `LH_*` env vars and `lh:` storage keys,
+  the `learnharness` tool namespace / MCP bridge server name, the persisted
+  custom-provider binding marker, and functional upstream service URLs
+  (community catalog, startup messages, PR #511 credit in desktop-release
+  docs).
 
 ## Third-party projects (not vendored)
 

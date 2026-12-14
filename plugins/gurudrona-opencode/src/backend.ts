@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { Type } from "typebox";
-import type { PluginBackendContext } from "learnharness-plugin-api";
+import type { PluginBackendContext } from "gurudrona-plugin-api";
 import {
   DEFAULT_SETTINGS, LIMITS, clampTimeout, optionalString, parseSettingChange,
   parseSettings, requireString, type Settings,

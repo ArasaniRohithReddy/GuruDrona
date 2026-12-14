@@ -72,7 +72,7 @@ function fixture({ packaged = true, updaterMissing = false, platform = "darwin",
 	}
 	const app = Object.assign(new EventEmitter(), {
 		isPackaged: packaged,
-		name: "LearnHarness",
+		name: "GuruDrona",
 		setName() {},
 		getPath: (name: string) => name === "home" ? home : userData,
 		setPath: (_: string, value: string) => { userData = value; },
@@ -332,8 +332,8 @@ describe("startup, timer, trusted IPC and menu wiring", () => {
 });
 
 describe("AppImage rename keeps the menu entry launching", () => {
-	const oldPath = "/home/u/.local/bin/LearnHarness-0.6.1-x86_64.AppImage";
-	const newPath = "/home/u/.local/bin/LearnHarness-0.7.0-x86_64.AppImage";
+	const oldPath = "/home/u/.local/bin/GuruDrona-0.6.1-x86_64.AppImage";
+	const newPath = "/home/u/.local/bin/GuruDrona-0.7.0-x86_64.AppImage";
 	const roots: string[] = [];
 	after(() => { for (const root of roots) rmSync(root, { recursive: true, force: true }); });
 

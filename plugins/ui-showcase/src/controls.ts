@@ -1,4 +1,4 @@
-import type { PluginUi, PluginConfidenceValue, PluginChoiceOption, PluginUiContent } from "learnharness-plugin-api";
+import type { PluginUi, PluginConfidenceValue, PluginChoiceOption, PluginUiContent } from "gurudrona-plugin-api";
 import { Scope, button, element, example, note, readout } from "./dom.ts";
 
 export function mountControls(ui: PluginUi, body: HTMLElement, life: Scope) {

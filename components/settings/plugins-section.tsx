@@ -45,7 +45,7 @@ export function PluginsSection({ onOpenSettings, origin = "community" }: { onOpe
 			<div className="space-y-3" data-testid="plugin-authoring-help">
 				<h3 className="text-xs uppercase tracking-widest text-muted-foreground">Build a plugin</h3>
 				<PluginSettingsAction label="Authoring skill" hint="Download the authoring skill for your coding agent.">
-					<Button variant="outline" size="sm" asChild><a href="/plugin-authoring/learnharness-plugins.zip" download={`learnharness-plugins-${process.env.LH_VERSION ?? "authoring"}.zip`} data-testid="download-plugin-authoring">Download authoring skill</a></Button>
+					<Button variant="outline" size="sm" asChild><a href="/plugin-authoring/gurudrona-plugins.zip" download={`gurudrona-plugins-${process.env.LH_VERSION ?? "authoring"}.zip`} data-testid="download-plugin-authoring">Download authoring skill</a></Button>
 				</PluginSettingsAction>
 				{allowed && <details data-testid="plugin-install-help" className="group font-prose text-sm text-muted-foreground">
 					<summary className="flex w-fit cursor-pointer list-none items-center gap-1 hover:text-foreground [&::-webkit-details-marker]:hidden"><ChevronRight aria-hidden="true" className="size-3 transition-transform group-open:rotate-90" /> Manual installation</summary>

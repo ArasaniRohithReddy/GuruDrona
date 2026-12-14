@@ -77,7 +77,7 @@ function repointDesktopEntries({ dir, oldPath, newPath }) {
 	for (const name of names) {
 		if (!name.endsWith(".desktop")) continue;
 		const file = path.join(dir, name);
-		const temp = path.join(dir, `.learnharness-${randomUUID()}.tmp`);
+		const temp = path.join(dir, `.gurudrona-${randomUUID()}.tmp`);
 		let fd, created = false;
 		try {
 			const stat = fs.lstatSync(file);

@@ -1,5 +1,5 @@
 /**
- * LearnHarness — the Electron shell (wrapper milestone, 2026-09-17).
+ * GuruDrona — the Electron shell (wrapper milestone, 2026-09-17).
  *
  * What this process is and is not:
  *   IS:  a thin launcher + security guard around the app's real server —
@@ -49,9 +49,9 @@ const PRODUCT_NAME = "GuruDrona";
 
 // APP NAME → userData (owner, 2026-10-10; GuruDrona fork): the Application
 // Support dir is exactly "GuruDrona" in dev AND packaged, so GuruDrona data
-// never collides with a stock LearnHarness install on the same machine.
+// never collides with a stock GuruDrona install on the same machine.
 // Packaged Electron would otherwise derive it from package.json "name"
-// (lowercase "learnharness"), and productName metadata alone doesn't reach
+// (lowercase "gurudrona"), and productName metadata alone doesn't reach
 // app.name. Must run before the LH_DEV_URL suffix below — dev becomes
 // "GuruDrona-dev".
 app.setName(PRODUCT_NAME);

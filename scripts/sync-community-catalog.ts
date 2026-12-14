@@ -11,6 +11,8 @@ if (check) args.shift();
 if (args.length !== 1) throw new Error("Usage: tsx scripts/sync-community-catalog.ts [--check] <website-checkout>");
 const site = resolve(args[0]!);
 const config = JSON.parse(readFileSync(resolve(site, "wrangler.jsonc"), "utf8"));
+// The community catalog website is upstream's (learnharness-web); this guard
+// intentionally keeps the upstream package name so syncs validate that repo.
 if (config.name !== "learnharness-web") throw new Error("Expected a LearnHarness website checkout");
 // The website owns catalog data. Validate it in place; never overwrite it.
 const bytes = readFileSync(resolve(site, "community-plugins.json"));
