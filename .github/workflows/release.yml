@@ -223,7 +223,7 @@ jobs:
               ;;
             Linux)
               payload="dist/linux-unpacked/resources/server/standalone"
-              runtime="$(find dist/linux-unpacked -maxdepth 1 -type f -executable | head -n 1)"
+              runtime="$(find dist/linux-unpacked -maxdepth 1 -type f -name GuruDrona | head -n 1)"
               ;;
           esac
           node scripts/smoke-provider-runtime.mjs --standalone "$payload"
@@ -239,7 +239,7 @@ jobs:
               node scripts/smoke-demo-runtime.mjs --standalone dist/win-unpacked/resources/server/standalone --runtime dist/win-unpacked/GuruDrona.exe --browser
               ;;
             Linux)
-              xvfb-run -a node scripts/smoke-demo-runtime.mjs --standalone dist/linux-unpacked/resources/server/standalone --runtime "$(find dist/linux-unpacked -maxdepth 1 -type f -executable | head -n 1)" --browser
+              xvfb-run -a node scripts/smoke-demo-runtime.mjs --standalone dist/linux-unpacked/resources/server/standalone --runtime "$(find dist/linux-unpacked -maxdepth 1 -type f -name GuruDrona | head -n 1)" --browser
               ;;
           esac
       - name: Save installers and update metadata
