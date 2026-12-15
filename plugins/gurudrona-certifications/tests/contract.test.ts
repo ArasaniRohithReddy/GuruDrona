@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  emptyProgress, levelForXp, parseProgress, pickSeeded, scoreAnswers, shiftDateISO, touchStreak,
+  emptyProgress, emptyShellState, execShellCommand, generateStudyPlan, isCorrectAnswer, levelForXp,
+  parseProgress, parseSettings, pickSeeded, scoreAnswers, shiftDateISO, touchStreak, validateArchitecture,
   type Question,
 } from "../src/contract.ts";
 
@@ -55,6 +56,90 @@ test("mock scoring: percent, 1000-scale, per-domain breakdown", () => {
   assert.equal(half.byDomain.d2?.percent, 50);
   const empty = scoreAnswers(qs, {});
   assert.equal(empty.scaled1000, 0);
+});
+
+test("item kinds: multi is set-based, order/dropdown are sequence-exact", () => {
+  const multi: Question = { id: "m", trackId: "az-900", domainId: "d", prompt: "p", options: ["a", "b", "c"], answer: [0, 2], explanation: "e", kind: "multi" };
+  assert.equal(isCorrectAnswer(multi, [2, 0]), true, "multi ignores order");
+  assert.equal(isCorrectAnswer(multi, [0]), false);
+  assert.equal(isCorrectAnswer(multi, [0, 2, 1]), false);
+  const order: Question = { id: "o", trackId: "az-900", domainId: "d", prompt: "p", options: ["a", "b", "c"], answer: [2, 0, 1], explanation: "e", kind: "order" };
+  assert.equal(isCorrectAnswer(order, [2, 0, 1]), true);
+  assert.equal(isCorrectAnswer(order, [0, 2, 1]), false, "order matters");
+  const dropdown: Question = { id: "dd", trackId: "az-900", domainId: "d", prompt: "p {{1}} q {{2}}", options: ["x"], answer: [0, 1], explanation: "e", kind: "dropdown", blanks: [["x", "y"], ["y", "x"]] };
+  assert.equal(isCorrectAnswer(dropdown, [0, 1]), true);
+  assert.equal(isCorrectAnswer(dropdown, [1, 0]), false);
+  assert.equal(scoreAnswers([multi, order], { m: [0, 2], o: [2, 0, 1] }).scaled1000, 1000);
+});
+
+test("parseSettings accepts every track id and rejects junk", () => {
+  assert.equal(parseSettings({ defaultTrack: "gh-300" }).defaultTrack, "gh-300");
+  assert.equal(parseSettings({ defaultTrack: "ai-500" }).defaultTrack, "ai-500");
+  assert.equal(parseSettings({ defaultTrack: "nope" }).defaultTrack, "az-900");
+  assert.equal(parseSettings(null).defaultTrack, "az-900");
+});
+
+test("practice Cloud Shell: group -> vm lifecycle, errors, cost meter", () => {
+  const shell = emptyShellState();
+  const missing = execShellCommand(shell, "az vm create -g rg-missing -n web01").output;
+  assert.match(missing, /not found/);
+  execShellCommand(shell, "az group create -n rg-learn -l westeurope");
+  assert.deepEqual(shell.resourceGroups, ["rg-learn"]);
+  const created = execShellCommand(shell, "az vm create -g rg-learn -n web01 --image Ubuntu2204").output;
+  assert.match(created, /VM running/);
+  assert.equal(shell.meterHours, 1);
+  execShellCommand(shell, "az vm deallocate -g rg-learn -n web01");
+  assert.equal(shell.vms[0]!.powerState, "deallocated");
+  execShellCommand(shell, "az vm start -g rg-learn -n web01");
+  assert.equal(shell.meterHours, 2);
+  const storage = execShellCommand(shell, "az storage account create -n store01 -g rg-learn -l westeurope").output;
+  assert.match(storage, /blob\.core\.windows\.net/);
+  assert.match(execShellCommand(shell, "az frobnicate").output, /not part of this practice shell/);
+  assert.match(execShellCommand(shell, "rm -rf /").output, /command not found/);
+});
+
+test("architecture builder rules flag unsound designs and pass sound ones", () => {
+  assert.ok(validateArchitecture({ vm: "compute" }).length >= 2, "bare VM is unsound");
+  assert.ok(validateArchitecture({ "private-endpoint": "data" }).some((i) => i.includes("VNet")));
+  const sound = validateArchitecture({
+    vnet: "network", "subnet-web": "network", "subnet-data": "network", nsg: "network",
+    vm: "compute", lb: "edge", storage: "data", "private-endpoint": "data", sql: "data",
+  });
+  assert.deepEqual(sound, []);
+  assert.ok(validateArchitecture({ "app-service": "data" }).some((i) => i.includes("Compute lane")));
+});
+
+test("study plan spreads lessons and schedules mocks in the final week", () => {
+  const days = generateStudyPlan({
+    today: "2026-12-15", examDate: "2026-12-25", minutesPerDay: 40,
+    lessonTitles: ["L1", "L2", "L3", "L4", "L5"], mockLabel: "AZ-900 mock exam",
+  });
+  assert.equal(days.length, 10);
+  assert.equal(days[0]!.date, "2026-12-15");
+  assert.ok(days[0]!.items.filter((i) => i.startsWith("Lesson:")).length === 2, "40min/day = 2 lessons");
+  assert.ok(days[days.length - 1]!.items.some((i) => i.includes("Exam-day")));
+  assert.ok(days.some((d) => d.items.some((i) => i.includes("mock exam"))), "mock scheduled");
+});
+
+test("parseProgress keeps new fields (missed, bookmarks, notes, plan, shell)", () => {
+  const p = parseProgress({
+    version: 1,
+    missedQuestions: { q1: 2, q2: "x" },
+    bookmarks: ["l1", 7],
+    notes: { l1: "remember this", l2: 5 },
+    flashcardsKnown: ["Region", "Region", "Zone"],
+    studyPlan: { trackId: "az-900", examDate: "2027-01-15", minutesPerDay: 30, createdAt: "x", days: [{ date: "2026-12-15", items: ["Lesson: A", 1] }] },
+    shell: { resourceGroups: ["rg"], vms: [{ name: "v", rg: "rg", powerState: "running" }], storageAccounts: ["s"], meterHours: 3 },
+    mockAttempt: { trackId: "az-900", questionIds: ["q1"], startedAt: "", minutes: 45, answers: { q1: [0, 2] }, flagged: [] },
+  });
+  assert.equal(p.missedQuestions.q1, 2);
+  assert.equal(p.missedQuestions.q2, undefined);
+  assert.deepEqual(p.bookmarks, ["l1"]);
+  assert.equal(p.notes.l1, "remember this");
+  assert.deepEqual(p.flashcardsKnown, ["Region", "Zone"]);
+  assert.equal(p.studyPlan?.days[0]?.items.length, 1);
+  assert.deepEqual(p.shell.vms, [{ name: "v", rg: "rg", powerState: "running" }]);
+  assert.deepEqual(p.mockAttempt?.answers.q1, [0, 2]);
 });
 
 test("parseProgress tolerates junk and keeps valid fields", () => {

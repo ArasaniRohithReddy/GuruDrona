@@ -96,20 +96,32 @@ adopted). All GuruDrona lesson/question content is original practice
 material, not real exam questions, and the plugin is not affiliated with
 Microsoft.
 
-- **Tracks** — AZ-900 starter curriculum (3 domains, 12 five-step lessons:
-  30-second answer → hands-on → explanation → exam tip → quiz) and an
-  AI-901 outline track taught live by the agent.
+- **Tracks** — AZ-900 full outline (3 exam domains; 12 authored five-step
+  lessons: 30-second answer → hands-on → explanation → exam tip → quiz,
+  plus the remaining topics as agent-taught lessons) and outline tracks
+  for AI-901, AZ-104, AI-200, AI-103, AI-500 and GH-300 taught live by the
+  agent. Lessons support read-aloud, bookmarks and per-lesson notes.
 - **Mock exam room** — timed full/quick/domain exams with flag-for-review,
   a review grid, resume-after-restart, per-domain score reports on the
-  1000-point scale (700 to pass).
+  1000-point scale (700 to pass), and single / multi-response /
+  build-a-list / dropdown item kinds.
+- **Study tools** — smart practice (missed-first), flashcards, interview
+  practice by level, a study-plan generator (exam date → day-by-day, mocks
+  in the final week), and a practice certificate at the pass score.
+- **Simulators & reference** (labelled simulations with invented data) —
+  practice Cloud Shell with a cost meter, Architecture Builder with
+  rule-based design feedback, What-If scenarios, portal tours, scene
+  explorer, and a searchable service/comparison/glossary reference.
+  Hands-on cloud skill still runs against the real Floci labs; the
+  simulators teach concepts and command order, they are not portals.
 - **Games & progress** — daily challenge (seeded, same for everyone that
-  day), Sort It!, Match the Pairs, Who Am I?, term of the day, XP/levels
-  (Seed → Guru), daily streaks and badges — all stored locally in the
-  plugin data directory.
+  day), Lightning Round, Sort It!, Match the Pairs, Who Am I?, term of
+  the day, a "next best step" hint, XP/levels (Seed → Guru), daily
+  streaks and badges — all stored locally in the plugin data directory.
 - **Agent tools** — `gurudrona_cert_progress`, `gurudrona_cert_question`
-  (least-seen-first quizzing in sessions), `gurudrona_award_xp`
-  (evidence-based, capped). Hands-on steps point at real Floci labs and
-  the online-coding runner rather than simulated portals.
+  (least-seen-first quizzing in sessions, all item kinds),
+  `gurudrona_award_xp` (evidence-based, capped). Hands-on steps point at
+  real Floci labs and the online-coding runner.
 
 ## Floci labs — Azure/GCP/AWS without a subscription
 

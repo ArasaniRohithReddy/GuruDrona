@@ -1,4 +1,5 @@
 import type { GlossaryTerm, Lesson, Question, Track } from "./contract.ts";
+import { EXTRA_QUESTIONS } from "./data2.ts";
 
 /**
  * Original starter curriculum written for GuruDrona.
@@ -154,6 +155,7 @@ export const QUESTIONS: Question[] = [
   q("ai901-q08", "ai-901", "foundry-responsible-ai", "Evaluating an AI app before release should include:",
     ["Only checking that it starts", "Quality/safety evaluation (groundedness, relevance, harm) plus monitoring after deploy", "Disabling logs", "Maximum temperature always"], 1,
     "Foundry evaluation tooling scores quality and safety; production apps keep monitoring, logging and iteration loops."),
+  ...EXTRA_QUESTIONS,
 ];
 
 const AZ = "az-900";
@@ -168,6 +170,94 @@ function lesson(
   return { id, domainId, title, thirtySecond, explanation, examTip, handsOn, quizIds };
 }
 
+const stubLesson = (domainId: string, id: string, title: string): Lesson => ({
+  id,
+  domainId,
+  title,
+  thirtySecond: "",
+  explanation: "",
+  examTip: "",
+  handsOn: { text: "Agent-taught lesson: start a GuruDrona teaching session for this topic (the agent covers it in the five-step flow with a hands-on step), then mark it complete below the lesson text." },
+  quizIds: [],
+});
+
+const AZ900_STUBS: Lesson[] = [
+  stubLesson(D1, "stub-why-companies-use-cloud", "Why companies use the cloud"),
+  stubLesson(D1, "stub-on-premises-vs-cloud", "On-premises vs cloud"),
+  stubLesson(D1, "stub-public-cloud", "Public cloud"),
+  stubLesson(D1, "stub-private-cloud", "Private cloud"),
+  stubLesson(D1, "stub-choosing-iaas-paas-saas", "Choosing IaaS, PaaS or SaaS"),
+  stubLesson(D1, "stub-serverless", "Serverless computing"),
+  stubLesson(D1, "stub-consumption-model", "Consumption-based model"),
+  stubLesson(D1, "stub-cloud-pricing", "Cloud pricing models"),
+  stubLesson(D1, "stub-capex-opex", "CapEx vs OpEx"),
+  stubLesson(D1, "stub-high-availability", "High availability"),
+  stubLesson(D1, "stub-scalability", "Scalability"),
+  stubLesson(D1, "stub-elasticity", "Elasticity"),
+  stubLesson(D1, "stub-reliability", "Reliability"),
+  stubLesson(D1, "stub-predictability", "Predictability"),
+  stubLesson(D1, "stub-security-in-cloud", "Security in the cloud"),
+  stubLesson(D1, "stub-governance-in-cloud", "Governance in the cloud"),
+  stubLesson(D1, "stub-manageability", "Manageability"),
+  stubLesson(D2, "stub-datacenters", "Azure datacenters"),
+  stubLesson(D2, "stub-resources-groups", "Resources and resource groups"),
+  stubLesson(D2, "stub-subscriptions", "Azure subscriptions"),
+  stubLesson(D2, "stub-management-groups", "Management groups"),
+  stubLesson(D2, "stub-hierarchy", "The Azure management hierarchy"),
+  stubLesson(D2, "stub-virtual-machines", "Azure Virtual Machines"),
+  stubLesson(D2, "stub-scale-availability-sets", "VM scale sets and availability sets"),
+  stubLesson(D2, "stub-virtual-desktop", "Azure Virtual Desktop"),
+  stubLesson(D2, "stub-app-service", "Azure App Service"),
+  stubLesson(D2, "stub-functions", "Azure Functions"),
+  stubLesson(D2, "stub-containers-aks", "Container Instances, Container Apps and AKS"),
+  stubLesson(D2, "stub-vnets-subnets", "Virtual networks and subnets"),
+  stubLesson(D2, "stub-peering", "Virtual network peering"),
+  stubLesson(D2, "stub-nsg", "Network security groups"),
+  stubLesson(D2, "stub-vpn-gateway", "Azure VPN Gateway"),
+  stubLesson(D2, "stub-expressroute", "Azure ExpressRoute"),
+  stubLesson(D2, "stub-azure-dns", "Azure DNS"),
+  stubLesson(D2, "stub-private-endpoints", "Public and private endpoints"),
+  stubLesson(D2, "stub-load-balancing", "Load Balancer, Application Gateway and Front Door"),
+  stubLesson(D2, "stub-virtual-wan", "Azure Virtual WAN"),
+  stubLesson(D2, "stub-storage-accounts", "Storage accounts and storage types"),
+  stubLesson(D2, "stub-blob-tiers", "Blob storage and access tiers"),
+  stubLesson(D2, "stub-files-queues-tables", "Azure Files, Queues, Tables and Managed Disks"),
+  stubLesson(D2, "stub-moving-files", "AzCopy, Storage Explorer and Azure File Sync"),
+  stubLesson(D2, "stub-migrate-databox", "Azure Migrate and Azure Data Box"),
+  stubLesson(D2, "stub-azure-databases", "Azure SQL, SQL Managed Instance and Cosmos DB"),
+  stubLesson(D2, "stub-authentication", "Authentication: SSO, MFA and passwordless"),
+  stubLesson(D2, "stub-external-identities", "External identities"),
+  stubLesson(D2, "stub-conditional-access", "Conditional Access"),
+  stubLesson(D2, "stub-zero-trust", "Zero Trust"),
+  stubLesson(D2, "stub-defense-in-depth", "Defense in depth"),
+  stubLesson(D2, "stub-defender", "Microsoft Defender for Cloud"),
+  stubLesson(D3, "stub-cost-factors", "Factors that affect Azure costs"),
+  stubLesson(D3, "stub-pricing-calculator", "Pricing calculator"),
+  stubLesson(D3, "stub-tco", "Total cost of ownership (TCO)"),
+  stubLesson(D3, "stub-tags", "Resource tags"),
+  stubLesson(D3, "stub-purview", "Microsoft Purview"),
+  stubLesson(D3, "stub-portal", "Azure portal"),
+  stubLesson(D3, "stub-cloud-shell-cli", "Cloud Shell, Azure CLI and PowerShell"),
+  stubLesson(D3, "stub-azure-arc", "Azure Arc"),
+  stubLesson(D3, "stub-iac", "Infrastructure as code (IaC)"),
+  stubLesson(D3, "stub-arm-templates", "Azure Resource Manager and ARM templates"),
+  stubLesson(D3, "stub-service-health", "Azure Service Health and Azure Status"),
+  stubLesson(D3, "stub-slas", "SLAs and the service lifecycle"),
+];
+
+function outlineTrack(
+  id: string, code: string, title: string, subtitle: string,
+  domains: Array<{ id: string; title: string; weight?: string }>,
+  objectives: string[],
+): Track {
+  return {
+    id, code, title, subtitle, passScore: 700,
+    domains: domains.map((d) => ({ ...d, lessonIds: [] })),
+    lessons: [],
+    objectives,
+  };
+}
+
 export const TRACKS: Track[] = [
   {
     id: AZ,
@@ -176,9 +266,9 @@ export const TRACKS: Track[] = [
     subtitle: "Cloud concepts, architecture & services, management and governance — the usual first step into Azure.",
     passScore: 700,
     domains: [
-      { id: D1, title: "Describe cloud concepts", weight: "25–30%", lessonIds: ["cloud-computing", "cloud-models", "service-models", "shared-responsibility"] },
-      { id: D2, title: "Describe Azure architecture and services", weight: "35–40%", lessonIds: ["regions-zones", "compute-types", "storage-redundancy", "identity-access"] },
-      { id: D3, title: "Describe Azure management and governance", weight: "30–35%", lessonIds: ["cost-management", "governance-tools", "management-tools", "deployment-monitoring"] },
+      { id: D1, title: "Describe cloud concepts", weight: "25–30%", lessonIds: ["cloud-computing", "stub-why-companies-use-cloud", "stub-on-premises-vs-cloud", "stub-public-cloud", "stub-private-cloud", "cloud-models", "service-models", "stub-choosing-iaas-paas-saas", "shared-responsibility", "stub-serverless", "stub-consumption-model", "stub-cloud-pricing", "stub-capex-opex", "stub-high-availability", "stub-scalability", "stub-elasticity", "stub-reliability", "stub-predictability", "stub-security-in-cloud", "stub-governance-in-cloud", "stub-manageability"] },
+      { id: D2, title: "Describe Azure architecture and services", weight: "35–40%", lessonIds: ["regions-zones", "stub-datacenters", "stub-resources-groups", "stub-subscriptions", "stub-management-groups", "stub-hierarchy", "compute-types", "stub-virtual-machines", "stub-scale-availability-sets", "stub-virtual-desktop", "stub-app-service", "stub-functions", "stub-containers-aks", "stub-vnets-subnets", "stub-peering", "stub-nsg", "stub-vpn-gateway", "stub-expressroute", "stub-azure-dns", "stub-private-endpoints", "stub-load-balancing", "stub-virtual-wan", "stub-storage-accounts", "stub-blob-tiers", "stub-files-queues-tables", "storage-redundancy", "stub-moving-files", "stub-migrate-databox", "stub-azure-databases", "identity-access", "stub-authentication", "stub-external-identities", "stub-conditional-access", "stub-zero-trust", "stub-defense-in-depth", "stub-defender"] },
+      { id: D3, title: "Describe Azure management and governance", weight: "30–35%", lessonIds: ["stub-cost-factors", "stub-pricing-calculator", "stub-tco", "cost-management", "stub-tags", "stub-purview", "governance-tools", "stub-portal", "management-tools", "stub-cloud-shell-cli", "stub-azure-arc", "stub-iac", "stub-arm-templates", "deployment-monitoring", "stub-service-health", "stub-slas"] },
     ],
     lessons: [
       lesson("cloud-computing", D1, "What is cloud computing?",
@@ -253,6 +343,7 @@ export const TRACKS: Track[] = [
         "Personalised incident view → Service Health. One sick VM → Resource Health. Best-practice recommendations → Advisor.",
         { text: "Prompt the agent: 'Quiz me: which tool for each scenario — CPU alert fires, Advisor cost tip, subscription incident notice?' Then check the Floci labs environment card (your local 'health' view)." },
         ["az900-q31", "az900-q32", "az900-q35"]),
+      ...AZ900_STUBS,
     ],
   },
   {
@@ -275,6 +366,69 @@ export const TRACKS: Track[] = [
       "Cost, security and governance for AI apps (identity, network, quotas)",
     ],
   },
+  outlineTrack("az-104", "AZ-104", "Azure Administrator Associate", "Run Azure operations: identity, storage, compute, networking, monitoring and backup at administrator depth.", [
+    { id: "identity-governance", title: "Identity & Governance" },
+    { id: "storage", title: "Storage" },
+    { id: "compute", title: "Compute" },
+    { id: "networking", title: "Networking" },
+    { id: "monitor-backup", title: "Monitor & Backup" },
+  ], [
+    "Entra users/groups, licenses, guests and SSPR",
+    "RBAC roles/scopes, Azure Policy, locks, tags and budgets at scale",
+    "Storage accounts: firewalls, SAS, keys, tiers, lifecycle, soft delete",
+    "VMs, ARM/Bicep, disks, scale sets, Container Apps and App Service plans/slots",
+    "VNets, peering, NSGs/ASGs, Bastion, private endpoints, load balancers",
+    "Monitor metrics/logs/KQL, alerts, backup vaults and Site Recovery failover",
+  ]),
+  outlineTrack("ai-200", "AI-200", "Azure AI Cloud Developer Associate", "Build production AI backends: containers, vector data, messaging and functions, secured and observable.", [
+    { id: "containers", title: "Containers" },
+    { id: "data-for-ai", title: "Data for AI" },
+    { id: "messaging-functions", title: "Messaging & Functions" },
+    { id: "secure-monitor", title: "Secure & Monitor" },
+  ], [
+    "ACR image lifecycle; App Service / Container Apps / AKS hosting choices",
+    "Cosmos DB, PostgreSQL+pgvector and Managed Redis for vector search and RAG data",
+    "Service Bus queues/topics/dead-lettering; Event Grid; Functions triggers and bindings",
+    "Key Vault secrets, App Configuration flags, OpenTelemetry tracing, KQL/log analysis",
+  ]),
+  outlineTrack("ai-103", "AI-103", "Azure AI Apps and Agents Developer Associate", "Plan, build, evaluate and ship generative AI apps and multi-agent systems on Foundry.", [
+    { id: "plan-manage", title: "Plan & Manage" },
+    { id: "genai-agents", title: "GenAI & Agents" },
+    { id: "computer-vision", title: "Computer Vision" },
+    { id: "text-speech", title: "Text & Speech" },
+    { id: "information-extraction", title: "Information Extraction" },
+  ], [
+    "Model/service selection, retrieval and memory choices, quotas/cost, governance",
+    "RAG apps, agent design (roles, tools, memory), multi-agent orchestration and approvals",
+    "Image/video generation and multimodal understanding with responsible-AI guardrails",
+    "Text analytics, translation, speech-to-text/speech-to-text pipelines",
+    "Search indexing (keyword/vector/hybrid/semantic) and Content Understanding extraction",
+  ]),
+  outlineTrack("ai-500", "AI-500", "Multi-Agent AI Solutions Expert", "Architect, develop, evaluate and secure multi-agent solutions end to end.", [
+    { id: "architect", title: "Architect" },
+    { id: "develop", title: "Develop" },
+    { id: "evaluate-monitor", title: "Evaluate & Monitor" },
+    { id: "secure-deploy", title: "Secure & Deploy" },
+  ], [
+    "Decompose goals into workflows/agents/tools; personas, scopes and autonomy levels",
+    "Context management, memory strategies, prompt engineering for agent teams",
+    "Evaluation control rooms, tracing, token/latency observability",
+    "Zero-trust integration, tool permissions, approvals, deployment and SDLC",
+  ]),
+  outlineTrack("gh-300", "GH-300", "GitHub Copilot", "Use Copilot effectively and responsibly: features, prompts, data architecture, privacy and safeguards.", [
+    { id: "responsible-ai", title: "Responsible AI" },
+    { id: "copilot-features", title: "Copilot Features" },
+    { id: "data-architecture", title: "Data & Architecture" },
+    { id: "prompt-engineering", title: "Prompt Engineering" },
+    { id: "productivity", title: "Productivity" },
+    { id: "privacy-safeguards", title: "Privacy & Safeguards" },
+  ], [
+    "Responsible-AI principles and verifying generated code",
+    "Copilot chat, completions, agents, MCP and CLI workflows",
+    "How context (repo, files, editor state) shapes suggestions",
+    "Prompt crafting, iteration and self-critique for reliable answers",
+    "Org policies, content exclusions, telemetry and privacy safeguards",
+  ]),
 ];
 
 export function trackById(id: string): Track | undefined {

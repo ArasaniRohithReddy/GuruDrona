@@ -59,16 +59,21 @@ were copied.
 
 | MSDEVBUILD feature (evidence) | GuruDrona implementation | Notes |
 |---|---|---|
-| Certification tracks mapped to exam domains/objectives (E2, E3) | Tracks with domains + lessons (AZ-900 starter set; AI-901 outline) | Original lesson/question content written for GuruDrona; domains/weights follow Microsoft's published outlines (facts, not site copy) |
+| Certification tracks mapped to exam domains/objectives (E2, E3) | Tracks with domains + lessons (AZ-900 full outline: 12 authored five-step lessons + agent-taught stubs; AI-901/AZ-104/AI-200/AI-103/AI-500/GH-300 outline tracks) | Original lesson/question content written for GuruDrona; domains/weights follow Microsoft's published outlines (facts, not site copy) |
 | Five-step lesson flow (E4) | Lesson view: 30-second answer → hands-on → explanation → exam tip → quiz | GuruDrona's agent can also teach any track topic live in a session |
 | Guided labs checked as you go (E6) | Hands-on step links to real **Floci labs** (real CLIs vs emulators) + lab checkers | Stronger than a simulated portal for API/CLI skills; not a portal click-through clone |
-| Mock exam room (E8) | Timed mock with flag-for-review, review grid, per-domain score report on 1000-pt scale, pass ≥700 | Single-choice item type initially; original question bank |
+| Mock exam room (E8) | Timed mock with flag-for-review, review grid, per-domain score report on 1000-pt scale, pass ≥700 | Item kinds: single, multi-response (all-or-nothing set match), build-a-list (order), dropdown (per-blank); original question bank |
 | Daily challenge + streak (E10, E11) | Seeded daily 5-question challenge, streak counter | Same-for-everyone seeding by date+track |
 | Sorting/matching/who-am-I games (E10) | Sort-the-bucket, memory match, guess-the-service games with XP | Small original data sets (glossary-driven) |
 | XP/levels/badges/readiness (E10, E11) | XP store, levels Seed→Guru, badges, per-domain mastery from quizzes/mocks | Local-first (plugin data dir); no account/sync |
 | Term of the day (E12) | Glossary term-of-the-day card (seeded by date) | Original definitions |
-| Simulated portal/3D/what-if (E7) | **Not adopted** | GuruDrona's real Floci labs + agent-led teaching cover the skill; a fake portal would teach less. Recorded as a deliberate non-goal |
-| Nimbus AI buddy/TTS (E12) | **Not adopted as a mascot** | GuruDrona's teacher agents already converse; dictation exists upstream |
+| Simulated portal/3D/what-if (E7) | Labelled simulations adopted: practice Cloud Shell (fake `az` CLI + cost meter), Architecture Builder (tap-to-place lanes + rule feedback), What-If scenarios, stepped portal tours, scene explorer (stepped text scenes instead of 3D) | All clearly labelled education-only simulations with invented data; real API/CLI skill still taught against Floci labs |
+| Nimbus AI buddy/TTS (E12) | No mascot; a "next best step" hint card on Home (missed questions → study plan → daily → continue) + lesson read-aloud (TTS) | GuruDrona's teacher agents already converse; dictation exists upstream |
+| Revision deck / readiness (E11, plus GitHub-source appendix) | Smart practice (missed-first queue from seen/missed tracking) + flashcards; per-domain mastery from lesson scores | GuruDrona uses a simpler missed-first queue than the site's Leitner-box deck (see appendix) |
+| Study plan generator (E3/E11) | Exam date + minutes/day → day-by-day plan, mocks in final week, exam-day review last day | Stored in plugin progress; regenerated explicitly, no calendar/reminder plumbing |
+| Service reference + comparisons + cheat sheets (E12) | Searchable service catalogue (with AWS/GCP equivalents), comparison tables, glossary | Original reference text |
+| Interview prep (E5) | Interview practice by level (Beginner/Intermediate/Experienced) with model answers + follow-ups | Original questions |
+| Certificate (E11) | Practice certificate unlocked at mock pass score (700+) | Records GuruDrona best mock score only; explicitly not a Microsoft credential |
 | PWA/offline install, ads, coffee (E12, E13) | **Not adopted** | Desktop app is already installed/offline-capable; no ads/donations in GuruDrona |
 
 ## Ethics / IP boundaries applied
@@ -85,3 +90,35 @@ were copied.
 - Plugin behaviours are unit-tested (data integrity, XP/streak/level
   logic, deterministic daily seeding, mock scoring by domain).
 - Live smoke (stub-host harness) exercises handlers end-to-end before release.
+
+## Appendix — GitHub source teardown (requested follow-up)
+
+The site's own source is public: `jssuthahar/Azure` ("MSDEVBUILD Azure is a
+free learning platform for Microsoft Azure certifications", Astro 5 +
+Tailwind, static GitHub Pages, no backend; progress in the browser). The
+repo carries **no license file**, so it was treated as all-rights-reserved:
+structure and *mechanics* were studied; no text, questions, lesson content,
+asset or code was copied into GuruDrona. The owner's other public repos
+(AZ-204 lab content, AZ-500 study material, the MSDEVBUILD blog) were only
+catalogued — their content was not mined, for the same reason.
+
+Mechanics observed in `src/lib/` (evidence E14–E18):
+
+| ID | Observation | GuruDrona adaptation |
+|---|---|---|
+| E14 | `progress.ts`: XP ledger, levels Cloud Seed → Azure Legend (0/100/300/700/1200/2000), streak = consecutive active days, badges computed from progress, per-activity save helpers with XP caps | Adopted the shape with GuruDrona's own levels (Seed → Guru) and caps; badges/streak/XP stored identically in spirit |
+| E15 | `exam.ts`: domain-weighted papers, mixed item types, a final no-going-back Yes/No section, partial credit, 1–1000 scale with 700 pass | Adopted weighted multi-kind papers on the same scale; partial credit and the Yes/No section deliberately not adopted (all-or-nothing per item keeps scoring explainable) |
+| E16 | `review.ts`: Leitner flashcard deck (boxes with widening day intervals, wrong answer resets to box 0) + readiness score = weighted blend of lesson completion, per-question strength and mock history | Simplified to missed-first smart practice + flashcards, and per-domain mastery from lesson scores — no box/due-date scheduling |
+| E17 | `plan.ts`: study plan rebuilt from *today* each time it is shown (finished lessons drop out, missed days shift work forward), item kinds lesson/practice/mock/revise/examday, per-exam storage, .ics reminders | Adopted exam-date + minutes/day → day-by-day generation with final-week mocks; plans are stored snapshots (regenerate anytime), no calendar export |
+| E18 | `sim/cli.ts` + simulator lab data: one simulated-world state backs the Cloud Shell, portal labs and builder, with checked tasks and a cost meter | Adopted the single-state idea in miniature: one persisted practice-shell state (groups/VMs/storage + meter hours) and a rule-based architecture validator |
+
+Full-site inventory behind E1–E13 (from the live sitemap/`llms.txt`):
+699 pages — 7 live certifications, AZ-900 with a 79-lesson outline, 151
+guided labs, 36 3D scenes, 256 portal walkthroughs, mock exams (45q/45min
+full, 12q quick, 15q per domain), daily/sort/match/lightning/who-am-I
+games, 272-term glossary, service reference and comparisons, cheat
+sheets, study plans, revision flashcards, interview prep, PWA offline.
+GuruDrona mirrors the *feature set* at plugin scale with original
+content; lesson-by-lesson text parity with 79 authored tutorials is out
+of scope (remaining AZ-900 topics are agent-taught stubs, and the outline
+tracks are taught live by the agent).
