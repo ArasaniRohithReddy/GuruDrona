@@ -58,6 +58,7 @@ jobs:
     steps:
       # This job succeeds without creating anything on manual rehearsals.
       # Preparing once avoids the publisher's list-miss/create race between OS jobs.
+      - uses: actions/checkout@v7
       - name: Resolve publisher draft tag
         if: github.event_name == 'push'
         id: drafttag
