@@ -27,7 +27,7 @@ Recorded so future contributors don't re-guess them (see `AGENTS.md`):
 | Decision | Choice |
 |---|---|
 | Base | Fork upstream (AGPL, credit Amos), add GuruDrona plugins on top — not a clean-room rewrite |
-| OpenCode depth | Plugin tools via local OpenCode (CLI transport default, `opencode serve` optional) |
+| OpenCode depth | Plugin tools via local OpenCode (CLI transport default, `opencode serve` optional) + local CLI as an LLM provider (`opencode-local`, models from `opencode models`, text turns phase 1) |
 | Floci depth | Compose + interactive lab plugin with verified step checkers |
 | Coding help | OnlineCompiler.io runner plugin: guest mode zero-config, or the user's own free API key (100k runs/mo); remote runs cannot reach localhost, Floci work stays local |
 | Branding | Full rename — GuruDrona everywhere user-visible (app/product/package/desktop/appId, docs, UI copy, skills, plugin-API name, update feed); LearnHarness remains only as credit plus a few internal protocol/storage identifiers (`LH_*` keys, tool namespace, binding marker, upstream service URLs) kept for data compatibility |
@@ -59,6 +59,15 @@ Setup: install OpenCode, configure a provider with it, confirm
 Web search uses `EXA_API_KEY` / `TAVILY_API_KEY` / `BRAVE_SEARCH_API_KEY` from
 the server environment when present, else a DuckDuckGo Lite fallback;
 web fetch and file tools work with no OpenCode process running at all.
+
+**OpenCode as an LLM provider** (separate from these tools): when the
+`opencode` CLI is installed, an **OpenCode (local CLI)** provider appears
+in the model picker with the models `opencode models` advertises —
+including free models — with no API key stored in GuruDrona. Turns run
+via `opencode run` per turn (text-only in phase 1; no host-tool bridge
+yet). See [opencode-cli.md](opencode-cli.md). The upstream OpenCode
+Zen/Go cloud providers remain available by saving `OPENCODE_API_KEY`
+(Settings → Providers), as before.
 
 ## Online coding (no local toolchain? run code online)
 

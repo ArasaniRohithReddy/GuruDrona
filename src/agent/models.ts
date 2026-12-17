@@ -23,6 +23,9 @@ import { chatGPTStream } from "./chatgpt-stream.ts";
 import type { ChatGPTDispatchLifecycle } from "./chatgpt-request-cycle.ts";
 import { createClaudeCodeProvider } from "./claude-code/provider.ts";
 import { streamClaudeCode } from "./claude-code/stream.ts";
+import { discoverOpenCodeModels } from "./opencode-cli/models.ts";
+import { createOpenCodeCliProvider } from "./opencode-cli/provider.ts";
+import { streamOpenCodeCli } from "./opencode-cli/stream.ts";
 import { nativeSubscriptionId, nativeSubscriptionModel } from "./subscription-bridge.ts";
 import { nativeSubscriptionStream } from "./subscription-stream.ts";
 
@@ -120,6 +123,10 @@ export function piModels() {
 		}
 		collection.setProvider(createClaudeCodeProvider(streamClaudeCode));
 	}
+	// Local OpenCode CLI provider: model list comes from `opencode models`
+	// (60s-cached discovery), so re-register with the freshest known list.
+	// Absent CLI -> empty model list -> the catalog gates it out entirely.
+	collection.setProvider(createOpenCodeCliProvider(streamOpenCodeCli, discoverOpenCodeModels()));
 	providerSource?.sync(collection);
 	return collection;
 }
