@@ -137,7 +137,8 @@ export function createOpenCodeCliStream(runner: OpenCodeRunner = defaultRunner):
 			const stopReason = (): "error" | "aborted" => (options?.signal?.aborted ? "aborted" : "error");
 			try {
 				if (options?.signal?.aborted) throw new Error(ABORT_MESSAGE);
-				if (!getOpenCodeBinary()) throw new Error(OpenCodeCliError.CliNotFound);
+				// Binary presence is enforced by the default runner; injected
+				// runners (tests) spawn their own fake CLI.
 				stream.push({ type: "start", partial });
 				cwd = await mkdtemp(join(tmpdir(), "gurudrona-opencode-"));
 				const prompt = serializeTranscript(context);
